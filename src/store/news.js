@@ -9,13 +9,13 @@ const api = axios.create({
 const apiUrl = process.env.VUE_APP_API_URL
 
 /**
- * 도시뉴스는 두 갈래다(mapshot-planning plans/2026-11-city-news-map/explainer.md).
+ * 도시뉴스 갈래. 2026-12-02 부터 브리핑 한 갈래다(mapshot-planning plans/2026-12-news-unify).
  *  - briefing: 하루 1편, 뉴스 기사를 LLM 이 묶어 요약한 브리핑
- *  - press: 국토부 보도자료 1건 = 글 1편인 '보도자료 풀이'
+ * 예전 '보도자료 풀이'(press) 갈래는 목록에서 뺐다. 기존 풀이 글은 지도에서 누를 때만 상세로 열린다.
+ * 갈래가 다시 늘 수 있어 구조는 남겨 둔다(하나면 탭을 그리지 않는다).
  */
 export const TRACKS = [
   { value: 'briefing', label: '브리핑', desc: '도시공학·도시계획 뉴스를 모아 AI가 하루 한 편으로 요약해 드려요' },
-  { value: 'press', label: '보도자료 풀이', desc: '국토교통부 보도자료를 한 건씩 핵심만 정리해 드려요' },
 ]
 
 async function getPage (track, page) {

@@ -25,8 +25,9 @@
           </v-btn>
         </div>
 
-        <!-- 갈래: 브리핑 / 보도자료 풀이. URL(?track=press)에 남겨 지도·상세에서 돌아올 때 같은 갈래로 연다 -->
+        <!-- 갈래 탭. 지금은 브리핑 하나라 그리지 않는다(store/news.js TRACKS). ?track=press 로 와도 브리핑으로 연다 -->
         <v-tabs
+          v-if="tracks.length > 1"
           :model-value="newsStore.track"
           color="success"
           density="comfortable"
