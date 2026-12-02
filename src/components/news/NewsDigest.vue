@@ -95,6 +95,9 @@
       </article>
     </template>
 
+    <!-- ②-1 국토교통부 보도자료(2026-12-02~). 지도에서 #press-{id} 로 들어온다 -->
+    <BriefingPress v-if="press.length" :items="press" :target-id="pressTarget"/>
+
     <!-- ③ 이런 뜻이에요: 용어 2~3개라 아코디언보다 펼쳐진 정의 목록이 읽기 편하다 -->
     <section v-if="glossary.length" class="digest-glossary">
       <h2 class="group-title">이런 뜻이에요</h2>
@@ -143,12 +146,18 @@
 </template>
 
 <script>
+import BriefingPress from '@/components/news/BriefingPress.vue'
+
 export default {
   name: 'NewsDigest',
+
+  components: { BriefingPress },
 
   props: {
     digest: { type: Object, required: true },
     sources: { type: Array, default: () => [] },
+    /** 지도에서 찍고 온 보도자료 번호(#press-{id}) */
+    pressTarget: { type: Number, default: null },
   },
 
   data () {
@@ -165,6 +174,9 @@ export default {
     },
     glossary () {
       return this.digest.glossary || []
+    },
+    press () {
+      return this.digest.press || []
     },
     // 렌더 순서의 평면 배열. 첫 섹션은 톱기사로 빼고, 나머지는 카테고리 첫 등장 순으로 묶는다.
     // LLM 이 같은 카테고리를 떨어뜨려 놓아도(기술 3건 뒤 다른 카테고리, 맨 끝에 기술 1건) 한 묶음이 된다.

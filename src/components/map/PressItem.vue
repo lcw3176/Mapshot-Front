@@ -14,10 +14,12 @@
         <li v-for="(s, i) in item.subtitles" :key="i">{{ s }}</li>
       </ul>
       <p v-else class="press-item__empty">요약이 없는 보도자료예요. 원문에서 내용을 확인해 주세요.</p>
+      <p v-if="!readLink" class="press-item__empty press-item__pending">매일 오전 11시 도시뉴스 브리핑에 정리돼요.</p>
 
       <div class="press-item__actions">
-        <!-- 우리 풀이 글이 있으면 그쪽이 주 링크. 새 탭으로 열어 지도 위치·선택을 잃지 않게 한다 -->
-        <a v-if="item.postId" :href="`/news/${item.postId}`" target="_blank" rel="noopener"
+        <!-- 우리 글이 있으면 그쪽이 주 링크. 새 탭으로 열어 지도 위치·선택을 잃지 않게 한다.
+             브리핑에 실렸으면 그 단락으로, 아니면 예전 풀이 글로(2026-12-02 까지 만든 것) -->
+        <a v-if="readLink" :href="readLink" target="_blank" rel="noopener"
            class="press-item__link press-item__link--primary">
           <v-icon size="14" class="mr-1">mdi-newspaper-variant-outline</v-icon>도시뉴스에서 읽기
         </a>
@@ -42,6 +44,12 @@ export default {
   },
   emits: ['toggle', 'locate'],
   computed: {
+    /** 도시뉴스 링크. 브리핑 단락 > 예전 풀이 글 > 없음 (mapshot-planning plans/2026-12-news-unify) */
+    readLink () {
+      if (this.item.briefingPostId) return `/news/${this.item.briefingPostId}#press-${this.item.id}`
+      if (this.item.postId) return `/news/${this.item.postId}`
+      return null
+    },
     regionText () {
       const regions = this.item.regions ?? []
       if (!regions.length) return ''
@@ -149,6 +157,10 @@ export default {
   margin: 0;
   font-size: 12px;
   color: #6b7780;
+}
+
+.press-item__pending {
+  margin-top: 6px;
 }
 
 .press-item__actions {
