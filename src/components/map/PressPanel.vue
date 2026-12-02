@@ -65,9 +65,13 @@
           </ul>
         </section>
 
-        <!-- 지역이 없는 소식(제도·통계·전국 정책)은 지도와 상관없어 패널에 늘어놓지 않는다.
-             예전엔 도시뉴스 '보도자료 풀이' 탭으로 보냈는데 그 탭을 뺐다. 브리핑에 합치면 거기로 다시 연결한다
-             (mapshot-planning plans/2026-12-news-unify). -->
+        <!-- 지역이 없는 소식(제도·통계·전국 정책)은 지도와 상관없어 패널에 늘어놓지 않고 도시뉴스 브리핑으로 보낸다.
+             브리핑이 그사이 모인 보도자료를 전부 싣는다(mapshot-planning plans/2026-12-news-unify). -->
+        <a v-if="press.nationalItems.length" class="press-panel__national-link"
+           href="/news" target="_blank" rel="noopener">
+          지역이 없는 전국 소식 {{ press.nationalItems.length }}건은 도시뉴스 브리핑에서 볼 수 있어요
+          <v-icon size="16">mdi-arrow-right</v-icon>
+        </a>
 
         <p class="press-panel__note">
           위치는 시군구 단위의 대략적인 위치예요. 국토교통부 보도자료(공공누리 제1유형, 출처표시)를 정리해 보여드려요.
@@ -268,6 +272,24 @@ export default {
 
 .press-panel__state p {
   margin: 0 0 10px;
+}
+
+.press-panel__national-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 8px 12px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-info), 0.08);
+  color: rgb(var(--v-theme-info));
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.press-panel__national-link:hover {
+  background: rgba(var(--v-theme-info), 0.14);
 }
 
 .press-panel__national {

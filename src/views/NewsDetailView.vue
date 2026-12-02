@@ -60,6 +60,7 @@
               v-else-if="newsStore.post.digest"
               :digest="newsStore.post.digest"
               :sources="sources"
+              :press-target="pressTarget"
             />
 
             <template v-else>
@@ -139,6 +140,11 @@ export default {
     sources () {
       return (this.newsStore.post && this.newsStore.post.sources) || []
     },
+    /** 지도 '도시뉴스에서 읽기'로 들어온 보도자료 번호(#press-{id}) */
+    pressTarget () {
+      const m = /^#press-(\d+)$/.exec(this.$route.hash || '')
+      return m ? Number(m[1]) : null
+    },
     backLink () {
       // 목록은 브리핑 하나다. 브리핑 목록에서 들어왔으면 보던 페이지로 돌아간다(새 탭으로 바로 열었으면 1페이지).
       // 지도에서 연 예전 풀이 글은 브리핑 목록 1페이지로 보낸다.
@@ -152,11 +158,24 @@ export default {
   watch: {
     'newsStore.post' (post) {
       setRobots(post?.track === 'press' && !PRESS_INDEXABLE ? 'noindex' : null)
+      this.scrollToPress()
     },
   },
 
   beforeUnmount () {
     setRobots(null)
+  },
+
+  methods: {
+    /**
+     * 글은 비동기로 오므로 브라우저 기본 앵커 이동이 먹지 않는다. 글을 그린 뒤 그 단락으로 직접 옮긴다.
+     * 단락이 없으면(다른 글 번호, 오래된 링크) 글 맨 위에 그대로 둔다.
+     */
+    async scrollToPress () {
+      if (!this.pressTarget) return
+      await this.$nextTick()
+      document.getElementById(`press-${this.pressTarget}`)?.scrollIntoView({ block: 'start' })
+    },
   },
 
   created () {
