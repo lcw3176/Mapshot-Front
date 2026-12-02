@@ -169,11 +169,15 @@ export default {
   methods: {
     /**
      * 글은 비동기로 오므로 브라우저 기본 앵커 이동이 먹지 않는다. 글을 그린 뒤 그 단락으로 직접 옮긴다.
+     * 그린 직후 바로 옮기면 웹폰트(Pretendard 서브셋)가 늦게 붙으며 줄바꿈이 바뀌어 단락이 화면 위로 밀려났다
+     * (로컬 확인 2026-12-02). 폰트가 준비되고 한 프레임 뒤에 옮긴다.
      * 단락이 없으면(다른 글 번호, 오래된 링크) 글 맨 위에 그대로 둔다.
      */
     async scrollToPress () {
       if (!this.pressTarget) return
       await this.$nextTick()
+      if (document.fonts?.ready) await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(resolve))
       document.getElementById(`press-${this.pressTarget}`)?.scrollIntoView({ block: 'start' })
     },
   },
