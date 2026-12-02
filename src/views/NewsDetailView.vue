@@ -140,11 +140,11 @@ export default {
       return (this.newsStore.post && this.newsStore.post.sources) || []
     },
     backLink () {
-      // 같은 갈래 목록에서 들어왔으면 보던 페이지로 돌아간다(새 탭으로 바로 열었으면 1페이지)
-      const track = this.newsStore.post?.track === 'press' ? 'press' : 'briefing'
+      // 목록은 브리핑 하나다. 브리핑 목록에서 들어왔으면 보던 페이지로 돌아간다(새 탭으로 바로 열었으면 1페이지).
+      // 지도에서 연 예전 풀이 글은 브리핑 목록 1페이지로 보낸다.
       const query = {}
-      if (track === 'press') query.track = 'press'
-      if (this.newsStore.track === track && this.newsStore.page > 1) query.page = String(this.newsStore.page)
+      const fromBriefing = this.newsStore.post?.track !== 'press'
+      if (fromBriefing && this.newsStore.page > 1) query.page = String(this.newsStore.page)
       return { path: '/news', query }
     },
   },
