@@ -25,7 +25,7 @@
     <h3>메뉴 한눈에 보기</h3>
     <ul>
       <li><strong>지도(홈)</strong>: 템플릿을 만들고, 도시소식을 지도에서 봐요.</li>
-      <li><strong>도시뉴스</strong>: 매일 브리핑과 국토교통부 보도자료 풀이를 읽어요.</li>
+      <li><strong>도시뉴스</strong>: 매일 나오는 도시 브리핑을 읽어요.</li>
       <li><strong>공지사항 · 문의 · FAQ</strong>: 서비스 소식, 문의 남기기, 자주 묻는 질문이에요.</li>
     </ul>
   </section>

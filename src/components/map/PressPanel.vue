@@ -65,11 +65,11 @@
           </ul>
         </section>
 
-        <!-- 지역이 없는 소식(제도·통계·전국 정책)은 지도와 상관없어서 패널에 늘어놓지 않고 도시뉴스로 보낸다.
-             (mapshot-planning plans/2026-11-city-news-map/explainer.md) -->
+        <!-- 지역이 없는 소식(제도·통계·전국 정책)은 지도와 상관없어 패널에 늘어놓지 않고 도시뉴스 브리핑으로 보낸다.
+             브리핑이 그사이 모인 보도자료를 전부 싣는다(mapshot-planning plans/2026-12-news-unify). -->
         <a v-if="press.nationalItems.length" class="press-panel__national-link"
-           href="/news?track=press" target="_blank" rel="noopener">
-          지역이 없는 전국 소식 {{ press.nationalItems.length }}건은 도시뉴스에서 볼 수 있어요
+           href="/news" target="_blank" rel="noopener">
+          지역이 없는 전국 소식 {{ press.nationalItems.length }}건은 도시뉴스 브리핑에서 볼 수 있어요
           <v-icon size="16">mdi-arrow-right</v-icon>
         </a>
 
