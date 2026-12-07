@@ -181,6 +181,13 @@
     display: inline-block;
 }
 
+/* 일반/위성 전환 버튼 글자. public/index.html 의 전역 '* { font-size: ... }'(2024-09 폰트 조절, #39)가
+   v-list-item 안쪽 요소마다 크기를 박아서 위 12px 가 상속되지 않고 16px 로 커져 있었다(2026-12-07). */
+.custom_typecontrol .v-list-item,
+.custom_typecontrol .v-list-item * {
+    font-size: 12px;
+}
+
 /* 지도 안 오버레이(도시소식 마커 등)의 z-index 가 #map 밖으로 새서 왼쪽 패널(#menu_wrap, z-index 1)
    위로 올라오지 않게, #map 을 독립된 쌓임 맥락으로 묶는다. */
 .map_wrap #map {
