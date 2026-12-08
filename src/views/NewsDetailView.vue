@@ -160,6 +160,16 @@ export default {
       setRobots(post?.track === 'press' && !PRESS_INDEXABLE ? 'noindex' : null)
       this.scrollToPress()
     },
+    // 같은 상세 화면 안에서 /news/A → /news/B 로 옮기면 라우터가 컴포넌트를 다시 만들지 않아 created 가 안 돈다.
+    // 그래서 주소만 바뀌고 글은 A 가 남았다(2026-12-07 배포 점검에서 발견). 번호가 바뀌면 다시 불러온다.
+    id (next, prev) {
+      if (String(next) === String(prev)) return
+      this.newsStore.loadDetail(next)
+    },
+    // 같은 브리핑 안에서 #press-1 → #press-2 로만 바뀌면 글은 그대로라 위 post 감시가 안 돈다.
+    pressTarget (next) {
+      if (next && this.newsStore.post) this.scrollToPress()
+    },
   },
 
   beforeUnmount () {

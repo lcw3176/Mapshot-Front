@@ -31,6 +31,9 @@ async function getDetail (id) {
   return response.data
 }
 
+// loadDetail 요청 순번. 늦게 온 이전 응답을 버리는 데만 쓰여 상태로 둘 필요가 없다
+let detailSeq = 0
+
 export const useNewsStore = defineStore('newsStore', {
 
   state: () => ({
@@ -65,16 +68,21 @@ export const useNewsStore = defineStore('newsStore', {
     },
 
     async loadDetail (id) {
+      // 글을 빨리 옮겨 다니면 먼저 보낸 요청이 늦게 도착해 지금 글을 덮을 수 있다. 마지막 요청만 반영한다.
+      const seq = ++detailSeq
       this.isDetailLoading = true
       this.isDetailError = false
       this.post = null
       try {
-        this.post = await getDetail(id)
+        const post = await getDetail(id)
+        if (seq === detailSeq) this.post = post
       } catch (e) {
-        this.isDetailError = true
-        this.post = null
+        if (seq === detailSeq) {
+          this.isDetailError = true
+          this.post = null
+        }
       } finally {
-        this.isDetailLoading = false
+        if (seq === detailSeq) this.isDetailLoading = false
       }
     },
 
