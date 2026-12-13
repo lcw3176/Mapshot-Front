@@ -30,4 +30,5 @@
 - Claude Code 훅(`.claude/settings.json`)
   - 작업을 끝내기 전(Stop): `src` 등이 바뀌었으면 lint 와 build 를 돌리고, 실패하면 끝내지 못한다.
   - 파일 쓰기 전(PreToolUse): `docs/`, `DECISION*`, 루트 `*.md` 를 새로 만들면 막는다. 문서는 mapshot-planning 에.
+  - PR 만들기 전(PreToolUse, `gh pr create`): 본문에 `mapshot-planning`(기획 문서 경로·planning PR 링크)도 `기획: 해당 없음` 도 없으면 막는다. 보고 형식은 `mapshot-planning:rules/work-report.md`.
 - PR 마다 GitHub Actions `lint-build` 가 같은 검사를 돈다.
