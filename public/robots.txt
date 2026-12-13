@@ -1,0 +1,5 @@
+# 없으면 SPA 가 index.html 을 robots.txt 로 내려줬다(2026-12-13 확인)
+User-agent: *
+Allow: /
+
+Sitemap: https://kmapshot.com/sitemap.xml

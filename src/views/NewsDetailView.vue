@@ -157,6 +157,7 @@ export default {
 
   watch: {
     'newsStore.post' (post) {
+      if (post?.title) document.title = `${post.title} | 맵샷 도시뉴스`
       setRobots(post?.track === 'press' && !PRESS_INDEXABLE ? 'noindex' : null)
       this.scrollToPress()
     },

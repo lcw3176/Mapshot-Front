@@ -11,24 +11,28 @@ const routes = [
   {
     path: '/contact',
     name: 'contact',
+    meta: { title: '문의' },
     component: () => import(/* webpackChunkName: "contact" */ '../views/ContactView.vue')
   },
 
   {
     path: '/faq',
     name: 'faq',
+    meta: { title: 'FAQ' },
     component: () => import(/* webpackChunkName: "faq" */ '../views/FAQView.vue')
   },
 
   {
     path: '/manual',
     name: 'manual',
+    meta: { title: '사용법' },
     component: () => import(/* webpackChunkName: "manual" */ '../views/ManualView.vue')
   },
 
   {
     path: '/notice',
     name: 'noticeSummary',
+    meta: { title: '공지사항' },
     component: () => import(/* webpackChunkName: "noticeSummary" */ '../views/NoticeSummaryView.vue')
   },
 
@@ -42,6 +46,7 @@ const routes = [
   {
     path: '/news',
     name: 'news',
+    meta: { title: '도시뉴스' },
     component: () => import(/* webpackChunkName: "news" */ '../views/NewsView.vue')
   },
 
@@ -98,7 +103,11 @@ router.beforeEach((to, from, next) => {
     next()
   }, 1)
 })
-router.afterEach(() => {
+// 탭 제목. 글 상세(/news/:id)는 글을 불러온 뒤 NewsDetailView 가 다시 바꾼다.
+// 링크 미리보기·크롤러용 제목은 Cloudflare 함수(functions/news/[id].js)가 HTML 에 따로 심는다.
+export const SITE_TITLE = 'MapShot'
+router.afterEach((to) => {
+  document.title = to.meta && to.meta.title ? `${to.meta.title} | ${SITE_TITLE}` : SITE_TITLE
   const loaderStore = useLoaderStore()
   loaderStore.isLoading = false
 })
