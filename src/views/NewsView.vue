@@ -65,7 +65,29 @@
           <v-list class="py-0">
             <template v-for="(post, i) in newsStore.posts" :key="post.id">
               <v-divider v-if="i !== 0"/>
+              <!-- v2 브리핑: 제목이 그날 1번 사실, 미리보기는 오늘 3줄(mapshot-planning plans/2026-12-news-revamp) -->
               <v-list-item
+                v-if="post.tldr"
+                :to="`/news/${post.id}`"
+                class="py-4 brief-row"
+              >
+                <div class="brief-meta">
+                  <span v-if="isNew(post)" class="new-badge">새 브리핑</span>
+                  <span>{{ briefCounts(post) }}</span>
+                </div>
+                <div class="brief-title">{{ post.title }}</div>
+                <ul v-if="post.tldr.length" class="brief-tldr">
+                  <li v-for="(line, j) in post.tldr" :key="j">{{ line }}</li>
+                </ul>
+                <template v-slot:append>
+                  <div class="text-caption text-medium-emphasis text-right align-self-start" style="white-space:nowrap;">
+                    {{ newsStore.formatDate(post.createdDate) }}
+                  </div>
+                </template>
+              </v-list-item>
+
+              <v-list-item
+                v-else
                 :to="`/news/${post.id}`"
                 class="py-3"
               >
@@ -103,7 +125,7 @@
 </template>
 
 <script>
-import { TRACKS, useNewsStore } from '@/store/news'
+import { TRACKS, useNewsStore, lastSeenBriefId } from '@/store/news'
 
 export default {
   name: 'NewsView',
@@ -126,7 +148,21 @@ export default {
     }
   },
 
+  data () {
+    // 목록을 연 순간 기준으로 '새 브리핑'을 가른다(상세를 읽고 돌아오면 그 글부터는 표시가 사라진다)
+    return { seenId: lastSeenBriefId() }
+  },
+
   methods: {
+    isNew (post) {
+      return this.seenId == null || post.id > this.seenId
+    },
+    briefCounts (post) {
+      const parts = []
+      if (post.leadCount) parts.push(`발표 ${post.leadCount}`)
+      if (post.itemCount) parts.push(`소식 ${post.itemCount}`)
+      return parts.join(' · ')
+    },
     normalize (track) {
       return TRACKS.some(t => t.value === track) ? track : 'briefing'
     },
@@ -158,3 +194,42 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.brief-row {
+  word-break: keep-all;
+}
+
+.brief-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #5f6368;
+}
+
+.new-badge {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: #fff;
+  background: #e8590c;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.brief-title {
+  margin-top: 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.brief-tldr {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #3c4043;
+}
+</style>
