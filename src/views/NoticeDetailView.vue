@@ -6,7 +6,6 @@
 
                 </v-col>
 
-
                 <v-col cols="8">
 
                     <v-sheet class="d-flex flex-wrap mx-auto pa-10" elevation="1">
@@ -20,7 +19,6 @@
                               {{ noticeStore.formatDate(noticeStore.notice.createdDate) }}
                             </div>
 
-
                           <QuillEditor v-model:content="noticeStore.notice.content" theme="bubble" readOnly="true"
                                        contentType="html" class="blockquote text-body-1" />
 
@@ -33,7 +31,6 @@
 
                 </v-col>
             </v-row>
-
 
           <v-row v-else>
             <v-col>
@@ -49,7 +46,6 @@
                     {{ noticeStore.formatDate(noticeStore.notice.createdDate) }}
                   </div>
 
-
                   <QuillEditor v-model:content="noticeStore.notice.content" theme="bubble" readOnly="true"
                                contentType="html" class="blockquote text-body-1" />
 
@@ -63,49 +59,46 @@
 </template>
 
 <script>
-import { useNoticeStore } from '@/store/notice';
+import { useNoticeStore } from '@/store/notice'
 
 import { QuillEditor } from '@vueup/vue-quill'
-import '@vueup/vue-quill/dist/vue-quill.bubble.css';
+import '@vueup/vue-quill/dist/vue-quill.bubble.css'
 
 import { ref } from 'vue'
 import { useDisplay } from 'vuetify'
 
 export default {
-    name: 'NoticeDetailView',
-    components: {
-        QuillEditor,
-    },
+  name: 'NoticeDetailView',
+  components: {
+    QuillEditor
+  },
 
+  setup () {
+    const noticeStore = useNoticeStore()
 
-    setup() {
-        const noticeStore = useNoticeStore();
+    return {
+      noticeStore
+    }
+  },
 
-        return {
-            noticeStore
-        }
-    },
-
-  data() {
-    const display = ref(useDisplay());
-
+  data () {
+    const display = ref(useDisplay())
 
     return {
       display
     }
   },
 
-    created() {
-        this.noticeStore.loadPost(this.postNumber);
-    },
+  created () {
+    this.noticeStore.loadPost(this.postNumber)
+  },
 
+  methods: {
 
-    methods: {
+  },
 
-    },
-
-    props: {
-        postNumber: Number
-    }
+  props: {
+    postNumber: Number
+  }
 }
 </script>

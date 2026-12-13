@@ -37,7 +37,7 @@ export const usePressMapStore = defineStore('pressMap', {
     // 사용자가 누른 마커 { key, label, itemIds }
     selected: null,
     expandedId: null,
-    showNational: false,
+    showNational: false
   }),
 
   getters: {
@@ -56,7 +56,7 @@ export const usePressMapStore = defineStore('pressMap', {
           label: r.label,
           lat: r.lat,
           lng: r.lng,
-          itemIds: r.itemIds,
+          itemIds: r.itemIds
         }))
       }
       const bySido = new Map()
@@ -71,7 +71,7 @@ export const usePressMapStore = defineStore('pressMap', {
       return [...bySido.values()].map(g => {
         const anchor = g.anchor ?? {
           lat: g.points.reduce((s, p) => s + p.lat, 0) / g.points.length,
-          lng: g.points.reduce((s, p) => s + p.lng, 0) / g.points.length,
+          lng: g.points.reduce((s, p) => s + p.lng, 0) / g.points.length
         }
         return { key: g.key, label: g.label, lat: anchor.lat, lng: anchor.lng, itemIds: [...g.ids] }
       })
@@ -97,7 +97,7 @@ export const usePressMapStore = defineStore('pressMap', {
 
     totalCount (state) {
       return state.data?.items?.length ?? 0
-    },
+    }
   },
 
   actions: {
@@ -159,6 +159,6 @@ export const usePressMapStore = defineStore('pressMap', {
 
     toggleExpanded (id) {
       this.expandedId = this.expandedId === id ? null : id
-    },
-  },
+    }
+  }
 })

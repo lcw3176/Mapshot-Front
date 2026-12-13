@@ -42,9 +42,9 @@ export default {
         { name: '파이어폭스', ok: true },
         { name: '삼성 모바일 인터넷', ok: true },
         { name: '인터넷 익스플로러', ok: false },
-        { name: '사파리 모바일', ok: false },
-      ],
+        { name: '사파리 모바일', ok: false }
+      ]
     }
-  },
+  }
 }
 </script>

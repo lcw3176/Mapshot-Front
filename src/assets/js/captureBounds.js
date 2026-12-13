@@ -16,7 +16,7 @@ const SPEC = {
   1: { mercatorZoom: 18, goalWidth: 5000 },
   2: { mercatorZoom: 17, goalWidth: 4000 },
   5: { mercatorZoom: 16, goalWidth: 5000 },
-  10: { mercatorZoom: 15, goalWidth: 5000 },
+  10: { mercatorZoom: 15, goalWidth: 5000 }
 }
 
 const DEG = Math.PI / 180

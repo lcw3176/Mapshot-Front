@@ -21,6 +21,6 @@
 
 <script>
 export default {
-  name: 'GuideCityNews',
+  name: 'GuideCityNews'
 }
 </script>

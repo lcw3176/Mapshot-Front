@@ -24,11 +24,11 @@ export default {
   props: {
     slotId: { type: String, required: true },
     width: { type: Number, required: true },
-    height: { type: Number, required: true },
+    height: { type: Number, required: true }
   },
   data () {
     return {
-      clientId: 'ca-pub-7390022674285155',
+      clientId: 'ca-pub-7390022674285155'
     }
   },
   mounted () {
@@ -37,6 +37,6 @@ export default {
     } catch (e) {
       // 광고 차단기 등으로 실패해도 화면은 그대로 둔다
     }
-  },
+  }
 }
 </script>

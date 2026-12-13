@@ -128,7 +128,7 @@ export default {
   components: { NewsDigest, PressExplainer },
 
   props: {
-    id: [Number, String],
+    id: [Number, String]
   },
 
   setup () {
@@ -152,7 +152,7 @@ export default {
       const fromBriefing = this.newsStore.post?.track !== 'press'
       if (fromBriefing && this.newsStore.page > 1) query.page = String(this.newsStore.page)
       return { path: '/news', query }
-    },
+    }
   },
 
   watch: {
@@ -169,7 +169,7 @@ export default {
     // 같은 브리핑 안에서 #press-1 → #press-2 로만 바뀌면 글은 그대로라 위 post 감시가 안 돈다.
     pressTarget (next) {
       if (next && this.newsStore.post) this.scrollToPress()
-    },
+    }
   },
 
   beforeUnmount () {
@@ -189,12 +189,12 @@ export default {
       if (document.fonts?.ready) await document.fonts.ready
       await new Promise(resolve => requestAnimationFrame(resolve))
       document.getElementById(`press-${this.pressTarget}`)?.scrollIntoView({ block: 'start' })
-    },
+    }
   },
 
   created () {
     this.newsStore.loadDetail(this.id)
-  },
+  }
 }
 </script>
 

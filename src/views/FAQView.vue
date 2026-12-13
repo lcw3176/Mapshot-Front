@@ -19,7 +19,6 @@
             </v-window-item>
           </v-window>
 
-
         </v-col>
         <v-col></v-col>
       </v-row>
@@ -37,7 +36,6 @@
   </v-container>
 </template>
 
-
 <script>
 
 import GreyTile from '@/components/faq/GreyTile.vue'
@@ -54,18 +52,18 @@ export default {
       faqs: [
         {
           page: markRaw(HowToCapture),
-          title: '캡쳐는 어떻게 하나요?',
+          title: '캡쳐는 어떻게 하나요?'
         },
 
         {
           page: markRaw(GreyTile),
-          title: '회색 타일이 섞여요',
-        },
+          title: '회색 타일이 섞여요'
+        }
 
       ],
-      
+
       display,
-      tab: '캡쳐는 어떻게 하나요?',
+      tab: '캡쳐는 어떻게 하나요?'
     }
   },
 

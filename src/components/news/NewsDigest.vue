@@ -157,14 +157,14 @@ export default {
     digest: { type: Object, required: true },
     sources: { type: Array, default: () => [] },
     /** 지도에서 찍고 온 보도자료 번호(#press-{id}) */
-    pressTarget: { type: Number, default: null },
+    pressTarget: { type: Number, default: null }
   },
 
   data () {
     return {
       // 로드에 실패한 이미지 URL. 기사 썸네일은 원본 언론사 CDN 핫링크라 언제든 깨질 수 있고,
       // 깨진 이미지 아이콘을 보여주느니 칸을 통째로 접는 편이 낫다.
-      brokenImages: {},
+      brokenImages: {}
     }
   },
 
@@ -201,7 +201,7 @@ export default {
         out.push(...byCategory[category])
       })
       return out
-    },
+    }
   },
 
   methods: {
@@ -230,8 +230,8 @@ export default {
     faviconOk (url) {
       const favicon = this.faviconFor(url)
       return !!favicon && !this.brokenImages[favicon]
-    },
-  },
+    }
+  }
 }
 </script>
 

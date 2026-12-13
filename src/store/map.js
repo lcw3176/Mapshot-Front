@@ -47,19 +47,19 @@ export const useMapStore = defineStore('map', {
       1: Radius.One,
       2: Radius.Two,
       5: Radius.Five,
-      10: Radius.Ten,
+      10: Radius.Ten
     },
 
     baseMapArr: {
-      '일반': 'basic',
-      '위성': 'satellite_base',
-      '하이브리드': 'satellite',
+      일반: 'basic',
+      위성: 'satellite_base',
+      하이브리드: 'satellite'
     },
 
     companyArr: {
-      '네이버': 'naver',
-      '카카오': 'kakao',
-      '구글': 'google',
+      네이버: 'naver',
+      카카오: 'kakao',
+      구글: 'google'
     },
 
     progressBarValue: 0,
@@ -67,23 +67,22 @@ export const useMapStore = defineStore('map', {
     progressBarLoading: false,
 
     baseMapStyles: {
-      '일반': kakao.maps.MapTypeId.ROADMAP,
-      '위성': kakao.maps.MapTypeId.SKYVIEW,
+      일반: kakao.maps.MapTypeId.ROADMAP,
+      위성: kakao.maps.MapTypeId.SKYVIEW
     },
 
-    currentMapStyle: '',
+    currentMapStyle: ''
   }),
 
   getters: {},
 
   actions: {
     async init () {
-
-      let mapContainer = document.getElementById('map'),
-        mapOption = {
-          center: new kakao.maps.LatLng(37.56813070741759, 126.97899146359276),
-          level: 7
-        }
+      const mapContainer = document.getElementById('map')
+      const mapOption = {
+        center: new kakao.maps.LatLng(37.56813070741759, 126.97899146359276),
+        level: 7
+      }
 
       // 카카오 객체는 markRaw 로 넣는다. Pinia 상태에 그냥 넣으면 반응형 프록시로 감싸져서, 카카오 내부 배열이
       // 프록시로 바뀌고 이벤트 처리 중 'Cannot read properties of null' 이 난다(도시소식을 켜고 드래그하면
@@ -191,14 +190,12 @@ export const useMapStore = defineStore('map', {
       } else if (this.company === 'naver') {
         await this.makeNaverTemplate()
       }
-
     },
 
     async makeKakaoTemplate () {
-
-      let layer = this.layers.join(',')
-      let centerLat = this.coor.getY()
-      let centerLng = this.coor.getX()
+      const layer = this.layers.join(',')
+      const centerLat = this.coor.getY()
+      const centerLng = this.coor.getX()
 
       const params = new URLSearchParams({
         lat: centerLat,
@@ -207,7 +204,7 @@ export const useMapStore = defineStore('map', {
         type: this.baseMap,
         layerMode: this.layerMode,
         topography: this.addTopography,
-        layer: layer
+        layer
       })
 
       const newWindow = window.open(apiUrl + '/map/' + this.company + '?' + params.toString())
@@ -218,10 +215,9 @@ export const useMapStore = defineStore('map', {
     },
 
     async makeNaverTemplate () {
-
-      let layer = this.layers.join(',')
-      let centerLat = this.coor.getY()
-      let centerLng = this.coor.getX()
+      const layer = this.layers.join(',')
+      const centerLat = this.coor.getY()
+      const centerLng = this.coor.getX()
 
       const params = new URLSearchParams({
         lat: centerLat,
@@ -229,7 +225,7 @@ export const useMapStore = defineStore('map', {
         level: this.mapRadius.level,
         type: this.baseMap,
         topography: this.addTopography,
-        layer: layer
+        layer
       })
 
       const newWindow = window.open(apiUrl + '/map/' + this.company + '?' + params.toString())
@@ -240,10 +236,9 @@ export const useMapStore = defineStore('map', {
     },
 
     async makeGoogleTemplate () {
-
-      let layer = this.layers.join(',')
-      let centerLat = this.coor.getY()
-      let centerLng = this.coor.getX()
+      const layer = this.layers.join(',')
+      const centerLat = this.coor.getY()
+      const centerLng = this.coor.getX()
 
       const params = new URLSearchParams({
         lat: centerLat,
@@ -252,7 +247,7 @@ export const useMapStore = defineStore('map', {
         type: this.baseMap,
         noLabel: this.noLabel,
         topography: this.addTopography,
-        layer: layer
+        layer
       })
 
       const newWindow = window.open(apiUrl + '/map/' + this.company + '?' + params.toString())
@@ -263,9 +258,9 @@ export const useMapStore = defineStore('map', {
     },
 
     async makeLayerTemplate () {
-      let layer = this.layers.join(',')
-      let centerLat = this.coor.getY()
-      let centerLng = this.coor.getX()
+      const layer = this.layers.join(',')
+      const centerLat = this.coor.getY()
+      const centerLng = this.coor.getX()
 
       const params = new URLSearchParams({
         lat: centerLat,
@@ -274,7 +269,7 @@ export const useMapStore = defineStore('map', {
         type: this.baseMap,
         layerMode: this.layerMode,
         topography: this.addTopography,
-        layer: layer
+        layer
       })
 
       const newWindow = window.open(apiUrl + '/map/layer?' + params.toString())
@@ -285,7 +280,7 @@ export const useMapStore = defineStore('map', {
     },
 
     async makeTrace () {
-      let traceRec = new kakao.maps.Polygon({
+      const traceRec = new kakao.maps.Polygon({
         path: this.rectangle.getPath(),
         strokeWeight: 4,
         strokeColor: '#000000',
@@ -312,7 +307,7 @@ export const useMapStore = defineStore('map', {
       }
 
       // 클릭한 위도, 경도 정보를 가져옵니다
-      let latlng = mouseEvent.latLng
+      const latlng = mouseEvent.latLng
 
       this.lat = latlng.getLat()
       this.lng = latlng.getLng()
@@ -360,7 +355,7 @@ export const useMapStore = defineStore('map', {
 
     async insertAddressStr (result, status) {
       if (status === kakao.maps.services.Status.OK) {
-        this.roadAddress = !!result[0].road_address ? result[0].road_address.address_name : ''
+        this.roadAddress = result[0].road_address ? result[0].road_address.address_name : ''
         this.bunziAddress = result[0].address.address_name
       }
     },
@@ -395,33 +390,24 @@ export const useMapStore = defineStore('map', {
     // 이하 카카오 지도 api 문서 코드
     placesSearchCB (data, status, pagination) {
       if (status === kakao.maps.services.Status.OK) {
-
         // 정상적으로 검색이 완료됐으면
         // 검색 목록과 마커를 표출합니다
         this.displayPlaces(data)
 
         // 페이지 번호를 표출합니다
         this.displayPagination(pagination)
-
       } else if (status === kakao.maps.services.Status.ZERO_RESULT) {
-
         alert('검색 결과가 존재하지 않습니다.')
-        return
-
       } else if (status === kakao.maps.services.Status.ERROR) {
-
         alert('검색 결과 중 오류가 발생했습니다.')
-        return
-
       }
     },
 
     displayPlaces (places) {
-
-      let listEl = document.getElementById('placesList'),
-        menuEl = document.getElementById('menu_wrap'),
-        fragment = document.createDocumentFragment(),
-        bounds = new kakao.maps.LatLngBounds()
+      const listEl = document.getElementById('placesList')
+      const menuEl = document.getElementById('menu_wrap')
+      const fragment = document.createDocumentFragment()
+      const bounds = new kakao.maps.LatLngBounds()
 
       // 검색 결과 목록에 추가된 항목들을 제거합니다
       this.removeAllChildNods(listEl)
@@ -430,11 +416,10 @@ export const useMapStore = defineStore('map', {
       this.removeMarker()
 
       for (let i = 0; i < places.length; i++) {
-
         // 마커를 생성하고 지도에 표시합니다
-        let placePosition = new kakao.maps.LatLng(places[i].y, places[i].x),
-          marker = this.addMarker(placePosition, i),
-          itemEl = this.getListItem(i, places[i]) // 검색 결과 항목 Element를 생성합니다
+        const placePosition = new kakao.maps.LatLng(places[i].y, places[i].x)
+        const marker = this.addMarker(placePosition, i)
+        const itemEl = this.getListItem(i, places[i]) // 검색 결과 항목 Element를 생성합니다
 
         // 검색된 장소 위치를 기준으로 지도 범위를 재설정하기위해
         // LatLngBounds 객체에 좌표를 추가합니다
@@ -452,9 +437,8 @@ export const useMapStore = defineStore('map', {
     },
 
     getListItem (index, places) {
-
-      var el = document.createElement('li'),
-        itemStr = '<img class="markerbg" alt="" src="' + numberedMarkerSrc(index + 1) + '">' +
+      const el = document.createElement('li')
+      let itemStr = '<img class="markerbg" alt="" src="' + numberedMarkerSrc(index + 1) + '">' +
           '<div class="info">' +
           '   <h5>' + places.place_name + '</h5>'
 
@@ -478,24 +462,23 @@ export const useMapStore = defineStore('map', {
       // 예전엔 카카오 공식 장소 검색 예제의 번호 마커 스프라이트(t1.daumcdn.net/.../marker_number_blue.png)를 썼다.
       // 2026-11 카카오가 SDK 외 리소스 직접 호출·저장을 제한한다고 공지해서, 예제 이미지도 쓰지 않고 직접 그린 SVG 로 바꿨다.
       const markerImage = new kakao.maps.MarkerImage(
-          numberedMarkerSrc(idx + 1),
-          new kakao.maps.Size(30, 40),
-          { offset: new kakao.maps.Point(15, 40) } // 핀 끝이 좌표에 오게
-        ),
-        marker = new kakao.maps.Marker({
-          position: position, // 마커의 위치
-          image: markerImage
-        })
+        numberedMarkerSrc(idx + 1),
+        new kakao.maps.Size(30, 40),
+        { offset: new kakao.maps.Point(15, 40) } // 핀 끝이 좌표에 오게
+      )
+      const marker = new kakao.maps.Marker({
+        position, // 마커의 위치
+        image: markerImage
+      })
 
       marker.setMap(this.map) // 지도 위에 마커를 표출합니다
-      this.markers.push(marker)  // 배열에 생성된 마커를 추가합니다
+      this.markers.push(marker) // 배열에 생성된 마커를 추가합니다
 
       return marker
     },
 
     searchPlaces () {
-
-      let keyword = document.getElementById('keyword').value
+      const keyword = document.getElementById('keyword').value
 
       if (!keyword.replace(/^\s+|\s+$/g, '')) {
         alert('키워드를 입력해주세요!')
@@ -512,16 +495,16 @@ export const useMapStore = defineStore('map', {
     },
 
     displayInfowindow (marker, title) {
-      var content = '<div style="padding:5px;z-index:1;">' + title + '</div>'
+      const content = '<div style="padding:5px;z-index:1;">' + title + '</div>'
 
       infowindow.setContent(content)
       infowindow.open(map, marker)
     },
 
     displayPagination (pagination) {
-      var paginationEl = document.getElementById('pagination'),
-        fragment = document.createDocumentFragment(),
-        i
+      const paginationEl = document.getElementById('pagination')
+      const fragment = document.createDocumentFragment()
+      let i
 
       // 기존에 추가된 페이지번호를 삭제합니다
       while (paginationEl.hasChildNodes()) {
@@ -529,7 +512,7 @@ export const useMapStore = defineStore('map', {
       }
 
       for (i = 1; i <= pagination.last; i++) {
-        var el = document.createElement('a')
+        const el = document.createElement('a')
         el.href = '#'
         el.innerHTML = i
 
@@ -549,7 +532,7 @@ export const useMapStore = defineStore('map', {
     },
 
     removeMarker () {
-      for (var i = 0; i < this.markers.length; i++) {
+      for (let i = 0; i < this.markers.length; i++) {
         this.markers[i].setMap(null)
       }
       this.markers = []
@@ -563,7 +546,7 @@ export const useMapStore = defineStore('map', {
     searchDetailAddrFromCoords (coords, callback) {
       // 좌표로 법정동 상세 주소 정보를 요청합니다
       this.geocoder.coord2Address(coords.getLng(), coords.getLat(), callback)
-    },
+    }
 
   }
 })

@@ -83,13 +83,13 @@ export default {
 
   props: {
     explainer: { type: Object, required: true },
-    press: { type: Object, default: null },
+    press: { type: Object, default: null }
   },
 
   computed: {
     regions () {
       return this.press?.regions ?? []
-    },
+    }
   },
 
   methods: {
@@ -99,8 +99,8 @@ export default {
     /** 지도 화면을 도시소식이 켜진 상태로 열고 그 지역을 고른다(MapView 가 쿼리를 읽는다) */
     mapLink (r) {
       return { path: '/', query: { press: r.code, lat: r.lat, lng: r.lng } }
-    },
-  },
+    }
+  }
 }
 </script>
 

@@ -52,7 +52,7 @@ export default {
   data () {
     return {
       message: MESSAGE,
-      visible: MESSAGE !== '' && !isExpired() && !wasDismissed(),
+      visible: MESSAGE !== '' && !isExpired() && !wasDismissed()
     }
   },
 
@@ -64,8 +64,8 @@ export default {
       } catch (e) {
         // 저장 못 해도 이번 화면에선 닫힌 상태 유지
       }
-    },
-  },
+    }
+  }
 }
 </script>
 

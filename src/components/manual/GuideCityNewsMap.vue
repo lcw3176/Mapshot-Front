@@ -42,6 +42,6 @@
 
 <script>
 export default {
-  name: 'GuideCityNewsMap',
+  name: 'GuideCityNewsMap'
 }
 </script>

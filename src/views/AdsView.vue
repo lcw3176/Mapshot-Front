@@ -17,6 +17,6 @@ import { Adsense } from 'vue3-google-adsense'
 
 export default {
   name: 'AdsView',
-  components: { Adsense },
+  components: { Adsense }
 }
 </script>

@@ -75,7 +75,6 @@
   </v-container>
 </template>
 
-
 <script>
 
 import emailjs from '@emailjs/browser'
@@ -94,10 +93,9 @@ export default {
       message: '',
       isLoading: false,
       snackbar: false,
-      display,
+      display
     }
   },
-
 
   methods: {
     sendEmail () {
@@ -119,10 +117,7 @@ export default {
           alert('일시적인 서버 오류입니다. 잠시 후 다시 시도해주세요 \n[ERROR]: ' + error.text)
           this.isLoading = false
         })
-    },
-  },
+    }
+  }
 }
 </script>
-
-
-
