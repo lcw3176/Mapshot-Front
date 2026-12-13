@@ -54,9 +54,9 @@ export default {
     return {
       links: {
         gofullpage: 'https://chromewebstore.google.com/detail/kehafhfdnkhdgbnpeofmhmbibmpnjaof',
-        fireshot: 'https://chromewebstore.google.com/detail/take-webpage-screenshots/mcbpblocgmgfnpjjppndjkmgjaogfceg',
-      },
+        fireshot: 'https://chromewebstore.google.com/detail/take-webpage-screenshots/mcbpblocgmgfnpjjppndjkmgjaogfceg'
+      }
     }
-  },
+  }
 }
 </script>

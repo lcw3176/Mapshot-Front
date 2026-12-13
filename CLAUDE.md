@@ -22,3 +22,13 @@
 - `public/index.html` 에 전역 `* { font-size: calc(1rem * var(--scale-factor)) }` 규칙이 있어 글자 크기가 상속되지 않는다. 컴포넌트에서 글자 요소마다 크기를 직접 준다.
 - 카카오맵 오버레이처럼 `#map` 안에 그려지는 요소는 scoped 스타일이 닿지 않는다. `src/assets/css/map.css` 에 `.map_wrap #map ...` 접두로 쓴다.
 - 광고(`AdSlot`)는 숨겼다 보였다 할 때 `v-if` 가 아니라 `v-show` 로 감싼다. 이유는 `AdSlot.vue` 주석과 공통 규칙 참고.
+
+## 자동 검사 (말 대신 장치)
+
+- `npx vue-cli-service lint --no-fix` 가 돈다. 규칙 문서의 금지 사항(지도 SDK 리소스 주소, AdSlot `v-if`, 애드센스 push 위치, `$route.params`, 컴포넌트의 axios, 기울임 태그)은 `.eslintrc.js` 가 잡는다. 규칙마다 근거 문서를 주석으로 달았다.
+  - `npm run lint` 는 자동 수정까지 한다. 검사만 할 때는 `--no-fix`.
+- Claude Code 훅(`.claude/settings.json`)
+  - 작업을 끝내기 전(Stop): `src` 등이 바뀌었으면 lint 와 build 를 돌리고, 실패하면 끝내지 못한다.
+  - 파일 쓰기 전(PreToolUse): `docs/`, `DECISION*`, 루트 `*.md` 를 새로 만들면 막는다. 문서는 mapshot-planning 에.
+  - PR 만들기 전(PreToolUse, `gh pr create`): 본문에 `mapshot-planning`(기획 문서 경로·planning PR 링크)도 `기획: 해당 없음` 도 없으면 막는다. 보고 형식은 `mapshot-planning:rules/work-report.md`.
+- PR 마다 GitHub Actions `lint-build` 가 같은 검사를 돈다.

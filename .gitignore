@@ -21,3 +21,7 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code 개인 설정 (훅·공용 설정인 .claude/settings.json, .claude/hooks/ 는 커밋한다)
+.claude/settings.local.json
+.claude/launch.json

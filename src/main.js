@@ -18,14 +18,14 @@ Sentry.init({
     Sentry.browserTracingIntegration({ router }),
     Sentry.replayIntegration({
       maskAllText: false,
-      blockAllMedia: false,
-    }),
+      blockAllMedia: false
+    })
   ],
 
   tracePropagationTargets: ['kmapshot.com', /^\//],
   tracesSampleRate: 1.0,
   replaysSessionSampleRate: 0.0,
-  replaysOnErrorSampleRate: 1.0,
+  replaysOnErrorSampleRate: 1.0
 
 })
 
@@ -44,8 +44,8 @@ const vuetify = createVuetify({
           warning: '#FB8C00',
           error: '#E53935',
           surface: '#FFFFFF',
-          background: '#F5F5F5',
-        },
+          background: '#F5F5F5'
+        }
       },
       dark: {
         colors: {
@@ -56,11 +56,11 @@ const vuetify = createVuetify({
           warning: '#FFA726',
           error: '#EF5350',
           surface: '#1E1E1E',
-          background: '#121212',
-        },
-      },
-    },
-  },
+          background: '#121212'
+        }
+      }
+    }
+  }
 })
 
 createApp(App).use(createPinia()).use(router).use(vuetify).mount('#app')

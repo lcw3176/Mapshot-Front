@@ -40,7 +40,7 @@ export default {
   props: {
     item: { type: Object, required: true },
     open: { type: Boolean, default: false },
-    isNew: { type: Boolean, default: false },
+    isNew: { type: Boolean, default: false }
   },
   emits: ['toggle', 'locate'],
   computed: {
@@ -55,8 +55,8 @@ export default {
       if (!regions.length) return ''
       const names = regions.slice(0, 3).map(r => r.label)
       return regions.length > 3 ? `${names.join(', ')} 외 ${regions.length - 3}곳` : names.join(', ')
-    },
-  },
+    }
+  }
 }
 </script>
 

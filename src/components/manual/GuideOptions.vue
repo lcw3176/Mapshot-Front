@@ -31,6 +31,6 @@
 
 <script>
 export default {
-  name: 'GuideOptions',
+  name: 'GuideOptions'
 }
 </script>

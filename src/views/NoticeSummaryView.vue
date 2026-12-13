@@ -56,7 +56,6 @@
       </v-col>
     </v-row>
 
-
     <v-row v-else>
 
       <v-col>
@@ -118,7 +117,6 @@ export default {
 
   created () {
     this.noticeStore.loadPostList(this.noticeStore.nowPage)
-
   }
 }
 

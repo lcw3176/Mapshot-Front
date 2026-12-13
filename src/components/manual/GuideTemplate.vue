@@ -38,7 +38,7 @@
 
 <script>
 export default {
-  name: 'GuideTemplate',
+  name: 'GuideTemplate'
 }
 </script>
 

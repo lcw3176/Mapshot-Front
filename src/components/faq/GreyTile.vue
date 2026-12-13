@@ -16,7 +16,6 @@
       해당 현상 발생 시 Ctrl + 휠을 통해 브라우저의 확대 수준을 조절하거나, 잠시만 기다려 주시면 로딩이 완료됩니다.
     </p>
 
-
   </v-card>
 </template>
 
@@ -28,7 +27,7 @@ export default {
 
   data () {
     return {
-      greytile: greytile
+      greytile
     }
   }
 }

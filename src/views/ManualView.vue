@@ -52,7 +52,7 @@ const SECTIONS = [
   { key: 'options', title: '부가 설정', component: markRaw(GuideOptions) },
   { key: 'capture', title: '캡처·저장', component: markRaw(GuideCapture) },
   { key: 'citynews-map', title: '도시소식 지도', component: markRaw(GuideCityNewsMap) },
-  { key: 'citynews', title: '도시뉴스', component: markRaw(GuideCityNews) },
+  { key: 'citynews', title: '도시뉴스', component: markRaw(GuideCityNews) }
 ]
 
 export default {
@@ -63,9 +63,9 @@ export default {
       sections: SECTIONS,
       // ?tab=citynews-map 처럼 특정 섹션으로 바로 들어올 수 있게 한다
       tab: SECTIONS.some(s => s.key === this.$route.query.tab) ? this.$route.query.tab : 'start',
-      display: ref(useDisplay()),
+      display: ref(useDisplay())
     }
-  },
+  }
 }
 </script>
 

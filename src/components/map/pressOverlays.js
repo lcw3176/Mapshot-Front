@@ -62,7 +62,7 @@ export function createPressOverlays (map, onSelect) {
         yAnchor: 0.5,
         xAnchor: 0.5,
         zIndex: m.key === selectedKey ? 4 : 3,
-        clickable: true,
+        clickable: true
       })
       overlay.setMap(map)
       overlays.push(overlay)

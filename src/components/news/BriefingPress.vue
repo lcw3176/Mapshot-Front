@@ -52,15 +52,15 @@ export default {
   props: {
     items: { type: Array, required: true },
     /** 지도에서 찍고 들어온 보도자료 번호(#press-{id}). 그 단락을 강조한다 */
-    targetId: { type: Number, default: null },
+    targetId: { type: Number, default: null }
   },
 
   methods: {
     /** 지도 화면을 도시소식이 켜진 상태로 열고 그 지역을 고른다(MapView.openPressFromQuery). 풀이 글과 같은 링크 */
     mapLink (r) {
       return { path: '/', query: { press: r.code, lat: r.lat, lng: r.lng } }
-    },
-  },
+    }
+  }
 }
 </script>
 

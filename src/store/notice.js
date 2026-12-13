@@ -6,14 +6,13 @@ import { cacheAdapterEnhancer } from 'axios-extensions'
 
 const api = axios.create({
   headers: { 'Cache-Control': 'no-cache' },
-  adapter: cacheAdapterEnhancer(axios.getAdapter(axios.defaults.adapter)),
+  adapter: cacheAdapterEnhancer(axios.getAdapter(axios.defaults.adapter))
 })
 
 const apiUrl = process.env.VUE_APP_API_URL
 
 api.interceptors.response.use(
   (response) => {
-
     return response
   },
   (err) => {
@@ -41,7 +40,7 @@ export const useNoticeStore = defineStore('noticeStore', {
     notice: Object,
     notices: [],
     nowPage: 0,
-    totalPage: 0,
+    totalPage: 0
   }),
 
   getters: {},
@@ -52,7 +51,7 @@ export const useNoticeStore = defineStore('noticeStore', {
     },
 
     async loadPostList (id) {
-      let data = await getSummary(id)
+      const data = await getSummary(id)
 
       this.totalPage = data.totalPage
       this.notices = data.notices
@@ -79,6 +78,6 @@ export const useNoticeStore = defineStore('noticeStore', {
         case '오류수정':
           return 'error'
       }
-    },
+    }
   }
 })

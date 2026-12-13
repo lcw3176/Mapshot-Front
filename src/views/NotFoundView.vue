@@ -18,20 +18,18 @@
   </v-card>
 </template>
 
-
 <script>
 
 export default {
-    name: 'NotFoundView',
+  name: 'NotFoundView',
 
-    data() {
+  data () {
 
-    },
+  },
 
+  methods: {
 
-    methods: {
-
-    }
+  }
 
 }
 </script>

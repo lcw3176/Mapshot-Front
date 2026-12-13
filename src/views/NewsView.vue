@@ -116,14 +116,14 @@ export default {
   computed: {
     currentTrack () {
       return TRACKS.find(t => t.value === this.newsStore.track) ?? TRACKS[0]
-    },
+    }
   },
 
   watch: {
     '$route.query' (query) {
       if (this.$route.name !== 'news') return
       this.newsStore.loadRecent(this.normalize(query.track), this.toPage(query.page))
-    },
+    }
   },
 
   methods: {
@@ -150,11 +150,11 @@ export default {
     },
     refresh () {
       this.newsStore.loadRecent(this.newsStore.track, this.newsStore.page)
-    },
+    }
   },
 
   created () {
     this.newsStore.loadRecent(this.normalize(this.$route.query.track), this.toPage(this.$route.query.page))
-  },
+  }
 }
 </script>

@@ -80,7 +80,7 @@ const routes = [
     path: '/404',
     name: 'notFound',
     component: () => import(/* webpackChunkName: "notFound" */ '../views/NotFoundView.vue')
-  },
+  }
 
 ]
 
@@ -97,7 +97,6 @@ router.beforeEach((to, from, next) => {
   setTimeout(() => {
     next()
   }, 1)
-
 })
 router.afterEach(() => {
   const loaderStore = useLoaderStore()

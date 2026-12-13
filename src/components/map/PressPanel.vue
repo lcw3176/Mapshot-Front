@@ -96,7 +96,7 @@ export default {
   name: 'PressPanel',
   components: { PressItem },
   props: {
-    mobile: { type: Boolean, default: false },
+    mobile: { type: Boolean, default: false }
   },
   setup () {
     return { press: usePressMapStore(), mapStore: useMapStore() }
@@ -121,12 +121,12 @@ export default {
         g.items.push(item)
       }
       return groups
-    },
+    }
   },
   watch: {
     'press.selected' () {
       this.$refs.scroll?.scrollTo({ top: 0 })
-    },
+    }
   },
   methods: {
     dateLabel (value) {
@@ -160,8 +160,8 @@ export default {
         (keepSelected ? null : this.press.markers.find(m => m.itemIds.includes(item.id)))
       if (marker && this.press.selected?.key !== marker.key) this.press.select(marker)
       this.press.expandedId = item.id
-    },
-  },
+    }
+  }
 }
 </script>
 

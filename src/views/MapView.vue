@@ -63,7 +63,6 @@
   </div>
   <!-- 지도 끝 -->
 
-
   <!-- 광고 ③: 지도 아래 좌표 줄 오른쪽 728x90. 화면 높이와 상관없이 늘 보이는 유일한 자리라
        노트북(오른쪽 광고가 안 뜨는 화면)에서도 노출된다. 좌표·주소는 왼쪽에 3줄로 압축. -->
   <div v-if="bottomAd" class="map-details map-details--ad">
@@ -108,7 +107,6 @@
     </v-row>
   </v-container>
   </div>
-
 
   <component
     :is="display.mdAndUp ? 'v-navigation-drawer' : 'v-container'"
@@ -300,7 +298,7 @@ function pickAds (display) {
   return {
     leftAd: h >= 1100 ? { height: 600 } : h >= 640 ? { height: 250 } : null,
     rightAd: h >= 700,
-    bottomAd: window.innerWidth >= 1300,
+    bottomAd: window.innerWidth >= 1300
   }
 }
 
@@ -335,7 +333,7 @@ export default {
       display,
       openPanels: loadPanels(),
       mapResizeObserver: null,
-      pressOverlays: null,
+      pressOverlays: null
     }
   },
 
@@ -357,7 +355,7 @@ export default {
     },
     'press.selected' () {
       this.renderPressMarkers()
-    },
+    }
   },
 
   methods: {
@@ -397,7 +395,7 @@ export default {
       if (!map || !this.pressOverlays || !this.press.enabled) return
       this.press.mapLevel = map.getLevel()
       this.press.visibleKeys = this.pressOverlays.visibleKeys(this.press.markers)
-    },
+    }
   },
 
   mounted () {
@@ -424,7 +422,7 @@ export default {
     this.pressOverlays?.clear()
     window.kakao.maps.event.removeListener(toRaw(this.mapStore.map), 'idle', this.syncPressView)
     this.mapStore.removeListeners()
-  },
+  }
 }
 </script>
 

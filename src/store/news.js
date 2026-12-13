@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import axios from 'axios'
 
 const api = axios.create({
-  headers: { 'Cache-Control': 'no-cache' },
+  headers: { 'Cache-Control': 'no-cache' }
 })
 
 const apiUrl = process.env.VUE_APP_API_URL
@@ -15,7 +15,7 @@ const apiUrl = process.env.VUE_APP_API_URL
  * 갈래가 다시 늘 수 있어 구조는 남겨 둔다(하나면 탭을 그리지 않는다).
  */
 export const TRACKS = [
-  { value: 'briefing', label: '브리핑', desc: '도시공학·도시계획 뉴스를 모아 AI가 하루 한 편으로 요약해 드려요' },
+  { value: 'briefing', label: '브리핑', desc: '도시공학·도시계획 뉴스를 모아 AI가 하루 한 편으로 요약해 드려요' }
 ]
 
 async function getPage (track, page) {
@@ -45,7 +45,7 @@ export const useNewsStore = defineStore('newsStore', {
     isLoading: false,
     isError: false,
     isDetailLoading: false,
-    isDetailError: false,
+    isDetailError: false
   }),
 
   actions: {
@@ -91,6 +91,6 @@ export const useNewsStore = defineStore('newsStore', {
         return ''
       }
       return dayjs(dateString).format('YYYY.MM.DD HH:mm')
-    },
-  },
+    }
+  }
 })
