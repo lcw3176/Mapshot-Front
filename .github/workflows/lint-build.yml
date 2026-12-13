@@ -1,0 +1,20 @@
+# PR 마다 lint 와 build 를 돌린다. 공개 레포라 Actions 분이 과금되지 않는다.
+# 로컬에서는 같은 검사를 .claude/hooks/verify-on-stop.sh 가 에이전트 작업 끝에 돌린다.
+name: lint-build
+
+on:
+  pull_request:
+    branches: [master]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx vue-cli-service lint --no-fix
+      - run: npm run build
