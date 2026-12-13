@@ -418,7 +418,7 @@ export const useMapStore = defineStore('map', {
       for (let i = 0; i < places.length; i++) {
         // 마커를 생성하고 지도에 표시합니다
         const placePosition = new kakao.maps.LatLng(places[i].y, places[i].x)
-        const marker = this.addMarker(placePosition, i)
+        this.addMarker(placePosition, i)
         const itemEl = this.getListItem(i, places[i]) // 검색 결과 항목 Element를 생성합니다
 
         // 검색된 장소 위치를 기준으로 지도 범위를 재설정하기위해
@@ -492,13 +492,6 @@ export const useMapStore = defineStore('map', {
       while (el.hasChildNodes()) {
         el.removeChild(el.lastChild)
       }
-    },
-
-    displayInfowindow (marker, title) {
-      const content = '<div style="padding:5px;z-index:1;">' + title + '</div>'
-
-      infowindow.setContent(content)
-      infowindow.open(map, marker)
     },
 
     displayPagination (pagination) {
