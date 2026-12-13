@@ -30,7 +30,17 @@
           text="게시글을 불러올 수 없어요."
         />
 
-        <!-- 본문 -->
+        <!-- v2 브리핑(mapshot-planning plans/2026-12-news-revamp): 제목·메타까지 컴포넌트가 그린다 -->
+        <v-card v-else-if="newsStore.post.brief" variant="outlined" rounded="lg" class="pa-5 pa-sm-7">
+          <NewsBriefV2
+            :brief="newsStore.post.brief"
+            :title="newsStore.post.title"
+            :created-date="newsStore.post.createdDate"
+            :press-target="pressTarget"
+          />
+        </v-card>
+
+        <!-- 본문(v1 브리핑·보도자료 풀이) -->
         <v-card v-else variant="outlined" rounded="lg">
 
           <!-- ① 헤더 -->
@@ -101,6 +111,7 @@
 <script>
 import { useNewsStore } from '@/store/news'
 import NewsDigest from '@/components/news/NewsDigest.vue'
+import NewsBriefV2 from '@/components/news/NewsBriefV2.vue'
 import PressExplainer from '@/components/news/PressExplainer.vue'
 
 // 보도자료 풀이 글은 처음엔 검색에 노출하지 않는다. 자동 생성 글을 대량으로 색인시키면 검색엔진 스팸 정책·
@@ -125,7 +136,7 @@ function setRobots (content) {
 export default {
   name: 'NewsDetailView',
 
-  components: { NewsDigest, PressExplainer },
+  components: { NewsDigest, NewsBriefV2, PressExplainer },
 
   props: {
     id: [Number, String]
