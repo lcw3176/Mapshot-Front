@@ -213,7 +213,8 @@ export default {
     },
     /** 지도 화면을 도시소식이 켜진 상태로 열고 그 지역을 고른다(BriefingPress.mapLink 와 같은 링크) */
     mapLink (p) {
-      return { path: '/', query: { press: p.code, lat: p.lat, lng: p.lng } }
+      // 좌표는 주소창에 싣지 않는다(위경도 숫자 표시 금지, MapView.openPressFromQuery 주석). 지도가 코드로 대표점을 찾는다.
+      return { path: '/', query: { press: p.code } }
     }
   }
 }
