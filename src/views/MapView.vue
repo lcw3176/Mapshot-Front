@@ -63,12 +63,15 @@
   </div>
   <!-- 지도 끝 -->
 
-  <!-- 광고 ③: 지도 아래 좌표 줄 오른쪽 728x90. 화면 높이와 상관없이 늘 보이는 유일한 자리라
-       노트북(오른쪽 광고가 안 뜨는 화면)에서도 노출된다. 좌표·주소는 왼쪽에 3줄로 압축. -->
+  <!-- 광고 ③: 지도 아래 주소 줄 오른쪽 728x90. 화면 높이와 상관없이 늘 보이는 유일한 자리라
+       노트북(오른쪽 광고가 안 뜨는 화면)에서도 노출된다. 주소는 왼쪽에 2줄로 압축.
+       위도·경도 숫자는 표시하지 않는다(2026-12-14): 국토지리정보원고시 제2026-5754호 제9조①⑥
+       (2026-12-03 시행)이 온라인 지도 서비스에 '경위도 등 수치적 좌표' 표시를 금지한다.
+       사용자가 고른 지점도 해당하는지 공식 해석이 없고 질의는 하지 않기로 해서, 표시 자체를 뺐다.
+       mapStore.lat/lng 는 템플릿 주소를 만드는 데 계속 쓴다(화면 표시만 뺌).
+       근거: mapshot-planning:plans/2026-12-feature-scan/reports/신규 기능 법률 운영 제약.md -->
   <div v-if="bottomAd" class="map-details map-details--ad">
     <div class="coord-compact">
-      <p class="coord-line"><span class="coord-label">위도</span>{{ mapStore.lat }}
-        <span class="coord-label ml-3">경도</span>{{ mapStore.lng }}</p>
       <p class="coord-line" :title="mapStore.roadAddress"><span class="coord-label">도로명</span>{{ mapStore.roadAddress }}</p>
       <p class="coord-line" :title="mapStore.bunziAddress"><span class="coord-label">지번</span>{{ mapStore.bunziAddress }}</p>
     </div>
@@ -79,26 +82,12 @@
 
   <v-container v-else fluid class="map-details">
     <v-row>
-      <v-col cols="6" md="3">
-        <div>
-          <p class="text-center text-overline">위도</p>
-          <p class="text-center text-body-1">{{ mapStore.lat }}</p>
-        </div>
-      </v-col>
-
-      <v-col cols="6" md="3">
-        <div>
-          <p class="text-center text-overline">경도</p>
-          <p class="text-center text-body-1">{{ mapStore.lng }}</p>
-        </div>
-      </v-col>
-
-      <v-col cols="6" md="3">
+      <v-col cols="6">
         <p class="text-center text-overline">도로명주소</p>
         <p class="text-center text-body-1">{{ mapStore.roadAddress }}</p>
       </v-col>
 
-      <v-col cols="6" md="3">
+      <v-col cols="6">
         <div>
           <p class="text-center text-overline">지번주소</p>
           <p class="text-center text-body-1">{{ mapStore.bunziAddress }}</p>
@@ -290,8 +279,8 @@ import { useDisplay } from 'vuetify'
 // 오른쪽 패널은 광고를 바닥에 고정하는 대신 설정 목록이 스크롤된다.
 //   처음엔 세로 목록이라 900px 이상에서만 띄웠는데 노트북에선 거의 노출이 안 됐다.
 //   선택지를 가로 버튼 줄로 압축해서 700px 이상(1366x768 등)에서도 띄운다.
-// 하단 좌표 줄(지도 폭 = 창폭 - 오른쪽 패널 280~324)에 728x90 + 좌표 텍스트(~220px)가 들어가려면
-//   창폭 ≥ 324 + 32(여백) + 728 + 16 + 200 ≈ 1300. 그보다 좁으면 기존 4칸 레이아웃 유지.
+// 하단 주소 줄(지도 폭 = 창폭 - 오른쪽 패널 280~324)에 728x90 + 주소 텍스트(~220px)가 들어가려면
+//   창폭 ≥ 324 + 32(여백) + 728 + 16 + 200 ≈ 1300. 그보다 좁으면 기존 2칸 레이아웃 유지.
 function pickAds (display) {
   if (!display.mdAndUp) return { leftAd: null, rightAd: false, bottomAd: false }
   const h = window.innerHeight
@@ -364,12 +353,16 @@ export default {
       this.pressOverlays.render(this.press.markers, this.press.selected?.key)
     },
     /**
-     * 도시뉴스 풀이 글의 '맵샷 지도에서 ○○ 보기'로 들어온 경우(/?press=코드&lat=&lng=):
+     * 도시뉴스 글의 '맵샷 지도에서 ○○ 보기'로 들어온 경우(/?press=코드):
      * 도시소식을 켜고(기간은 넉넉히 90일) 그 지역으로 옮겨 라벨을 고른다. 처리 후 쿼리는 지운다.
+     *
+     * 2026-12-14 부터 링크에 위경도를 싣지 않는다(지도 아래 좌표 숫자를 뺀 것과 같은 이유, 위 템플릿 주석).
+     * 대표점은 도시소식 데이터(/news/map regions)에서 코드로 찾는다. 90일 안에 소식이 없는 지역이면
+     * 옮기지 않고 레이어만 켠다. 이미 퍼진 예전 링크(&lat=&lng=)는 그 값으로 옮겨 준다.
      */
     async openPressFromQuery () {
       const { press: code, lat, lng } = this.$route.query
-      if (!code || !lat || !lng) return
+      if (!code) return
       if (this.press.enabled) {
         await this.press.changeDays(90)
       } else {
@@ -382,8 +375,12 @@ export default {
       await new Promise(resolve => requestAnimationFrame(resolve))
       const map = toRaw(this.mapStore.map)
       map.relayout()
-      map.setLevel(9)
-      map.setCenter(visibleCenterFor(map, new window.kakao.maps.LatLng(Number(lat), Number(lng))))
+      const region = (this.press.data?.regions ?? []).find(r => r.code === code)
+      const point = region ?? (lat && lng ? { lat: Number(lat), lng: Number(lng) } : null)
+      if (point) {
+        map.setLevel(9)
+        map.setCenter(visibleCenterFor(map, new window.kakao.maps.LatLng(point.lat, point.lng)))
+      }
       this.syncPressView()
       const marker = this.press.markers.find(m => m.key === code)
       if (marker && this.press.selected?.key !== marker.key) this.press.select(marker)
