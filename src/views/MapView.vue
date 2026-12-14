@@ -50,9 +50,6 @@
     <div v-if="!display.mdAndUp && press.enabled" class="mobile-press-sheet">
       <PressPanel mobile/>
     </div>
-    <!-- 범위 공공자료 길잡이. 구글 지도를 고르면 숨긴다(Google Maps ToS §3.2.3(e)(iii): 구글 지도를 비구글 콘텐츠와 잇지 않는다).
-         모바일은 지도가 좁고 CAD 작업은 PC 에서 하므로 넓은 화면에서만 띄운다. -->
-    <RangeDataGuide v-if="display.mdAndUp && mapStore.rectangle && mapStore.company !== 'google'" class="range-guide-pos"/>
     <div class="custom_typecontrol">
       <v-list theme="dark">
         <v-list-item v-for="(value, key) in mapStore.baseMapStyles" :key="key" :value="value" color="info"
@@ -266,7 +263,6 @@
 import { useMapStore } from '@/store/map'
 import { usePressMapStore } from '@/store/pressMap'
 import PressPanel from '@/components/map/PressPanel'
-import RangeDataGuide from '@/components/map/RangeDataGuide'
 import { createPressOverlays } from '@/components/map/pressOverlays'
 import { visibleCenterFor } from '@/components/map/visibleCenter'
 import AdSlot from '@/components/ads/AdSlot'
@@ -310,7 +306,7 @@ function loadPanels () {
 export default {
   name: 'MapView',
 
-  components: { PressPanel, RangeDataGuide, AdSlot },
+  components: { PressPanel, AdSlot },
 
   setup () {
     const mapStore = useMapStore()
@@ -563,13 +559,6 @@ export default {
   padding: 12px;
   border-top: 1px solid rgba(128, 128, 128, 0.2);
   text-align: center;
-}
-
-.range-guide-pos {
-  position: absolute;
-  right: 10px;
-  bottom: 28px;
-  z-index: 2;
 }
 
 .desktop-press-panel {
