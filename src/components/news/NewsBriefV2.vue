@@ -84,6 +84,25 @@
       </ul>
     </section>
 
+    <section v-if="brief.bids?.length" class="block">
+      <h2 class="block-title">이번 주 도시계획 용역 입찰</h2>
+      <ul class="bids">
+        <li v-for="b in brief.bids" :key="b.url">
+          <a :href="b.url" target="_blank" rel="noopener noreferrer" class="bid-title">
+            <span v-if="b.fresh" class="bid-new">새 공고</span>{{ b.title }} ↗
+          </a>
+          <span class="bid-meta">
+            <span>{{ b.org }}</span>
+            <span v-if="b.price">추정 {{ won(b.price) }}</span>
+            <span v-if="b.closeAt" :class="{ 'bid-closed': closed(b) }">마감 {{ closeText(b) }}</span>
+          </span>
+        </li>
+      </ul>
+      <p v-if="brief.bidsTotal > brief.bids.length" class="bid-more">
+        외 {{ brief.bidsTotal - brief.bids.length }}건 · 마감이 가까운 순으로 {{ brief.bids.length }}건만 실었어요
+      </p>
+    </section>
+
     <section v-if="brief.morePress?.length" class="block">
       <h2 class="block-title">그 밖의 국토부 발표</h2>
       <ul class="more">
@@ -105,6 +124,7 @@
 
     <p class="note">
       AI가 국토교통부 보도자료(공공누리 제1유형)와 언론 기사 요약을 바탕으로 썼고, 숫자·날짜는 원문과 자동으로 대조했습니다.
+      <template v-if="brief.bids?.length">입찰은 나라장터 공고를 발행 시점 그대로 옮겼습니다(AI를 거치지 않음).</template>
       판단은 각 항목의 원문을 확인해 주세요.
     </p>
   </article>
@@ -159,6 +179,37 @@ export default {
     regionText (it) {
       if ((it.places || []).length) return ''
       return (it.regions || []).join(', ')
+    },
+    /** 원 → "1억 5,000만 원" (만 원 아래는 버린다, API BriefHtml.won 과 같은 규칙) */
+    won (v) {
+      const man = Math.floor(v / 10000)
+      const eok = Math.floor(man / 10000)
+      const rest = man % 10000
+      if (!eok) return `${rest.toLocaleString('ko-KR')}만 원`
+      return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만 원` : `${eok}억 원`
+    },
+    /** "yyyy-MM-dd HH:mm"(서울 시각) → Date. 사파리가 공백 형식을 못 읽어 직접 쪼갠다 */
+    closeDate (b) {
+      const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(b.closeAt || '')
+      return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null
+    },
+    closed (b) {
+      const d = this.closeDate(b)
+      return d != null && d.getTime() <= Date.now()
+    },
+    /** "12/20(토) 11:00 · D-5". 지난 글을 나중에 열면 '마감됨' */
+    closeText (b) {
+      const d = this.closeDate(b)
+      if (!d) return b.closeAt
+      const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+      const base = `${d.getMonth() + 1}/${d.getDate()}(${WEEK[d.getDay()]}) ${hm}`
+      if (this.closed(b)) return base + ' · 마감됨'
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      const day = new Date(d)
+      day.setHours(0, 0, 0, 0)
+      const left = Math.round((day - today) / 86400000)
+      return base + ' · ' + (left === 0 ? '오늘 마감' : `D-${left}`)
     },
     /** 지도 화면을 도시소식이 켜진 상태로 열고 그 지역을 고른다(BriefingPress.mapLink 와 같은 링크) */
     mapLink (p) {
@@ -445,6 +496,68 @@ export default {
 .more a:hover {
   color: #1565c0;
   text-decoration: underline;
+}
+
+.bids {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.bids li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eceff1;
+}
+
+.bids li:last-child {
+  border-bottom: none;
+}
+
+.bid-title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.87);
+  text-decoration: none;
+}
+
+.bid-title:hover {
+  color: #1565c0;
+  text-decoration: underline;
+}
+
+.bid-new {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #e3f2fd;
+  color: #1565c0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+
+.bid-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: #5f6368;
+  font-variant-numeric: tabular-nums;
+}
+
+.bid-closed {
+  color: #9e9e9e;
+}
+
+.bid-more {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: #757575;
 }
 
 .term {
