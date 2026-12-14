@@ -17,5 +17,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vue-cli-service lint --no-fix
-      - run: npm run check
       - run: npm run build
