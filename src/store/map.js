@@ -4,6 +4,7 @@ import { LatLng, Radius } from '@/assets/js/mapshot.min'
 import { captureCorners } from '@/assets/js/captureBounds'
 import { usePressMapStore } from '@/store/pressMap'
 import { addressItems, newSearch } from '@/assets/js/placeSearch'
+import { missingCaptureSettings, missingSettingsMessage, templateOpenParams, willOpenTemplate } from '@/assets/js/captureCheck'
 
 const apiUrl = process.env.VUE_APP_API_URL
 const MAP_SETTINGS_KEY = 'mapshot_map_settings'
@@ -147,34 +148,33 @@ export const useMapStore = defineStore('map', {
     },
 
     async startCapture () {
-      if (!this.rectangle) {
-        alert('먼저 지도에서 캡처 범위를 선택해 주세요.')
+      // 빠진 설정을 한 번에 알린다. 예전에는 조건마다 alert 를 하나 띄우고 바로 return 해서 처음 온 사용자가
+      // 버튼을 누를 때마다 다음 alert 를 하나씩 봤다. 판정과 순서는 같고(captureCheck.js), 템플릿 주소·결과물은 안 바뀐다.
+      const hasRange = !!this.rectangle
+      const missing = missingCaptureSettings({
+        hasRange,
+        // 범위(사각형)가 없으면 좌표는 아직 없을 수 있어 읽지 않는다(예전과 같게 사각형 검사를 먼저)
+        hasCoord: hasRange && !(this.isEmpty(this.coor.getX()) || this.isEmpty(this.coor.getY())),
+        radius: this.mapRadius,
+        baseMap: this.baseMap,
+        company: this.company,
+        onlyLayers: this.onlyLayers,
+        layers: this.layers
+      })
+      if (missing.length) {
+        this.trackPlace('template_blocked', { missing: missing.join(',') })
+        alert(missingSettingsMessage(missing, { pressEnabled: usePressMapStore().enabled }))
         return
       }
 
-      if (this.isEmpty(this.coor.getX()) || this.isEmpty(this.coor.getY())) {
-        alert('먼저 지도를 클릭해서 좌표 설정을 진행해 주세요')
-        return
-      }
-
-      if (this.isEmpty(this.mapRadius)) {
-        alert('반경을 선택해 주세요.')
-        return
-      }
-
-      if (this.isEmpty(this.baseMap)) {
-        alert('지도 종류를 선택해 주세요.')
-        return
-      }
-
-      if (this.isEmpty(this.company) && !this.onlyLayers) {
-        alert('출력 회사를 선택해 주세요.')
-        return
-      }
-
-      if (this.onlyLayers && this.isEmpty(this.layers)) {
-        alert('레이어를 선택해 주세요')
-        return
+      // 열기 시도로 센다(팝업이 막혀도). 값은 고정된 선택지만이고 좌표·주소·범위는 안 보낸다.
+      // 아래 분기에서 어떤 템플릿도 안 열리는 경우(저장값이 깨진 회사 등)는 세지 않는다.
+      const companies = Object.values(this.companyArr)
+      if (willOpenTemplate({ company: this.company, onlyLayers: this.onlyLayers }, companies)) {
+        this.trackPlace('template_open', templateOpenParams(
+          { company: this.company, baseMap: this.baseMap, onlyLayers: this.onlyLayers },
+          { companies, baseMaps: Object.values(this.baseMapArr) }
+        ))
       }
 
       if (this.traceMode) {
