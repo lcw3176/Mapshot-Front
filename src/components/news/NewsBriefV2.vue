@@ -26,10 +26,16 @@
       :class="{ 'is-target': isTarget(brief.lead.pressId) }"
     >
       <div class="lead-tag">
-        <span class="tag">오늘의 발표</span>
+        <span class="tag">{{ brief.lead.pressId ? '오늘의 발표' : '오늘의 소식' }}</span>
         <span v-if="brief.lead.pressId" class="tag-sub">국토교통부 보도자료</span>
       </div>
       <h2 class="lead-title">{{ brief.lead.title }}</h2>
+      <dl v-if="brief.lead.facts?.length" class="facts">
+        <div v-for="(f, i) in brief.lead.facts" :key="i" class="fact">
+          <dt>{{ f.label }}</dt>
+          <dd>{{ f.value }}</dd>
+        </div>
+      </dl>
       <p class="body">{{ brief.lead.body }}</p>
       <p v-if="brief.lead.impact" class="impact"><span class="impact-label">해석</span>{{ brief.lead.impact }}</p>
       <div class="item-foot">
@@ -63,7 +69,7 @@
             </a>
           </template>
           <details v-else-if="(it.sources || []).length > 1" class="src-group">
-            <summary class="src">기사 {{ it.sources.length }}건</summary>
+            <summary class="src">{{ sourcesLabel(it) }}</summary>
             <a v-for="(s, j) in it.sources" :key="j" :href="s.url" target="_blank" rel="noopener noreferrer" class="src-row">{{ s.title }} ↗</a>
           </details>
           <span v-if="regionText(it)" class="regions">· {{ regionText(it) }}</span>
@@ -113,6 +119,7 @@
           :class="{ 'is-target': isTarget(s.pressId) }"
         >
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }} ↗</a>
+          <p v-if="s.note" class="more-note">{{ s.note }}</p>
         </li>
       </ul>
     </section>
@@ -174,6 +181,11 @@ export default {
   methods: {
     isTarget (pressId) {
       return pressId != null && pressId === this.pressTarget
+    },
+    /** 보도자료에 같은 사건 기사가 붙으면 "국토부 원문 · 기사 2건" */
+    sourcesLabel (it) {
+      const news = it.sources.filter(s => !s.press).length
+      return news === it.sources.length ? `기사 ${news}건` : `국토부 원문 · 기사 ${news}건`
     },
     /** 기사 묶음은 지역 코드가 없어 이름만. 보도자료는 지도 링크(places)로 대신한다 */
     regionText (it) {
@@ -327,6 +339,30 @@ export default {
   font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.4;
+}
+
+.facts {
+  margin: 14px 0 0;
+  border-top: 1px solid #cfd8dc;
+}
+
+.fact {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eceff1;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.fact dt {
+  flex: 0 0 88px;
+  color: #5f6368;
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .body {
@@ -492,6 +528,12 @@ export default {
 .more a {
   color: #3c4043;
   text-decoration: none;
+}
+
+.more-note {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: #5f6368;
 }
 
 .more a:hover {
