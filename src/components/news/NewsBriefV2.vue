@@ -102,6 +102,16 @@
             <span v-if="b.price">추정 {{ won(b.price) }}</span>
             <span v-if="b.closeAt" :class="{ 'bid-closed': closed(b) }">마감 {{ closeText(b) }}</span>
           </span>
+          <!-- 마감 전 공고만. 낙찰 결과 줄·마감 지난 공고에는 두지 않는다(plans/2026-12-bid-calendar) -->
+          <span v-if="calendarable(b)" class="bid-cal">
+            <button type="button" class="bid-cal-toggle" :aria-expanded="calOpen === b.url" @click="calOpen = calOpen === b.url ? null : b.url">
+              캘린더에 넣기
+            </button>
+            <span v-show="calOpen === b.url" class="bid-cal-menu">
+              <a :href="googleUrl(b)" target="_blank" rel="noopener noreferrer" @click="trackCal('google', b)">Google 캘린더</a>
+              <button type="button" @click="downloadIcs(b)">.ics 파일(아웃룩·애플)</button>
+            </span>
+          </span>
           <span v-if="b.result" class="bid-result" :class="{ 'is-awarded': b.result.status === 'AWARDED' }">
             <strong>{{ resultHead(b.result) }}</strong>
             <span v-for="t in resultFacts(b.result)" :key="t">{{ t }}</span>
@@ -166,6 +176,7 @@
 
 <script>
 import { won, resultHead, resultFacts } from '@/assets/js/naraBid'
+import { googleUrl, icsText, icsFileName, wallMs, bidIdOf } from '@/assets/js/bidCalendar'
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토']
 /** 한글 읽기 속도(분당 글자). 약 3분 같은 대략값만 보여준다 */
@@ -180,6 +191,10 @@ export default {
     createdDate: { type: String, default: null },
     /** 지도에서 찍고 들어온 보도자료 번호(#press-{id}). 그 항목을 강조한다 */
     pressTarget: { type: Number, default: null }
+  },
+
+  data () {
+    return { calOpen: null }
   },
 
   computed: {
@@ -229,6 +244,36 @@ export default {
     closeDate (b) {
       const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(b.closeAt || '')
       return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null
+    },
+    googleUrl,
+    /** 마감 전이고 결과 줄이 없는 공고에만 버튼. 기기 시간대와 무관하게 서울 시각 기준으로 비교한다(bidCalendar.js 주석) */
+    calendarable (b) {
+      const wall = wallMs(b.closeAt)
+      return wall != null && !b.result && wall - 9 * 3600 * 1000 > Date.now()
+    },
+    downloadIcs (b) {
+      const text = icsText(b)
+      if (!text) return
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = icsFileName(b)
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+      this.trackCal('ics', b)
+    },
+    /** GA4 bid_calendar_add. 측정이 실패해도 일정 만들기는 이미 끝났다 */
+    trackCal (method, b) {
+      try {
+        const id = bidIdOf(b.url)
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'bid_calendar_add', { method, bid_no: id ? `${id.no}-${id.ord}` : '' })
+        }
+      } catch (e) {
+        // 측정은 일정 만들기를 막지 않는다
+      }
     },
     closed (b) {
       const d = this.closeDate(b)
@@ -638,6 +683,31 @@ export default {
 
 .bid-result.is-awarded strong {
   color: #1565c0;
+}
+
+.bid-cal {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+}
+
+.bid-cal-toggle,
+.bid-cal-menu button,
+.bid-cal-menu a {
+  font-size: 0.8125rem;
+  color: rgb(var(--v-theme-success));
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.bid-cal-menu {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-left: 12px;
 }
 
 .bid-closed {
