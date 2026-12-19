@@ -28,7 +28,7 @@ export async function onRequestGet ({ env }) {
 
   const now = seoulNow()
   // 먼저 같은 공고(변경·재공고)를 묶어 최신 하나만 남기고, 그다음 마감 지난 것을 뺀다.
-  // 순서가 거꾸로면 마감이 지난 최신 공고 대신 옛 차수가 살아난다(_lib/bids.js)
+  // 순서가 거꾸로면 마감이 지난 최신 공고 대신 옛 차수가 살아난다(src/assets/js/bidLatest.js)
   const items = latestBids(bids.filter(b => b && b.bidNo && b.title && b.url))
     .filter(b => !b.closeAt || b.closeAt >= now)
     .slice(0, MAX_ITEMS)
