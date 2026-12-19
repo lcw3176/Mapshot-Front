@@ -3,6 +3,7 @@ import { markRaw } from 'vue'
 import { LatLng, Radius } from '@/assets/js/mapshot.min'
 import { captureCorners } from '@/assets/js/captureBounds'
 import { usePressMapStore } from '@/store/pressMap'
+import { addressItems, newSearch } from '@/assets/js/placeSearch'
 
 const apiUrl = process.env.VUE_APP_API_URL
 const MAP_SETTINGS_KEY = 'mapshot_map_settings'
@@ -23,6 +24,8 @@ export const useMapStore = defineStore('map', {
   state: () => ({
     map: '',
     markers: [],
+    // 장소 검색 한 번마다 올라가는 순번. 지난 검색의 늦은 응답을 버리는 데 쓴다(plans/2026-12-map-address-search)
+    searchSeq: 0,
     ps: '',
     infowindow: '',
     geocoder: '',
@@ -307,16 +310,43 @@ export const useMapStore = defineStore('map', {
       }
 
       // 클릭한 위도, 경도 정보를 가져옵니다
-      const latlng = mouseEvent.latLng
+      this.setCaptureCenter(mouseEvent.latLng)
+    },
 
+    // 지도 클릭과 검색 결과 클릭이 같이 쓰는 범위 잡기: 좌표 → 주소 줄 → 변환 좌표 → 분홍 사각형.
+    // 두 경로가 다르게 동작하지 않게 한 곳에 둔다.
+    setCaptureCenter (latlng) {
       this.lat = latlng.getLat()
       this.lng = latlng.getLng()
 
-      this.searchDetailAddrFromCoords(mouseEvent.latLng, this.insertAddressStr)
+      this.searchDetailAddrFromCoords(latlng, this.insertAddressStr)
 
       this.coor.init(this.lat, this.lng)
 
       this.drawCaptureArea()
+    },
+
+    // 검색 결과(목록 줄·번호 핀)를 눌렀을 때: 지도를 그 자리로 옮기고 지도를 직접 클릭한 것과 같게 범위를 잡는다.
+    // 도시소식을 보는 동안에는 지도 클릭처럼 범위를 잡지 않는다.
+    pickSearchResult (lat, lng, kind) {
+      const latlng = new kakao.maps.LatLng(lat, lng)
+      this.map.setCenter(latlng)
+      this.trackPlace('place_pick', { kind })
+      if (usePressMapStore().enabled) {
+        return
+      }
+      this.setCaptureCenter(latlng)
+    },
+
+    // GA4. 검색어·주소·좌표는 보내지 않는다(종류와 결과만). 측정이 실패해도 검색은 그대로.
+    trackPlace (name, params) {
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', name, params)
+        }
+      } catch (e) {
+        // 측정은 검색을 막지 않는다
+      }
     },
 
     // 분홍 사각형 = 출력될 땅 범위(captureBounds.js). 반경이 바뀌면 다시 그린다.
@@ -388,19 +418,84 @@ export const useMapStore = defineStore('map', {
     },
 
     // 이하 카카오 지도 api 문서 코드
-    placesSearchCB (data, status, pagination) {
-      if (status === kakao.maps.services.Status.OK) {
-        // 정상적으로 검색이 완료됐으면
-        // 검색 목록과 마커를 표출합니다
-        this.displayPlaces(data)
-
-        // 페이지 번호를 표출합니다
-        this.displayPagination(pagination)
-      } else if (status === kakao.maps.services.Status.ZERO_RESULT) {
-        alert('검색 결과가 존재하지 않습니다.')
-      } else if (status === kakao.maps.services.Status.ERROR) {
-        alert('검색 결과 중 오류가 발생했습니다.')
+    // 키워드 검색 응답. 첫 응답은 처음 검색이고, 결과 페이지를 넘기면 같은 콜백으로 응답이 다시 온다(주소 응답은 오지 않는다).
+    // 순번이 지난 검색의 늦은 응답은 버린다.
+    onKeywordResult (seq, search, data, status, pagination) {
+      if (seq !== this.searchSeq) {
+        return
       }
+      const Status = kakao.maps.services.Status
+      const ok = status === Status.OK
+      const name = ok ? 'OK' : (status === Status.ZERO_RESULT ? 'ZERO_RESULT' : 'ERROR')
+      const r = search.keyword(name, ok ? data.length : 0)
+      if (ok) {
+        // 정상적으로 검색이 완료됐으면 검색 목록과 마커를 표출하고 페이지 번호를 표출합니다
+        this.displayPlaces(data)
+        this.displayPagination(pagination)
+      }
+      this.finishSearch(r)
+    },
+
+    // 주소 검색 응답. 실패나 0건은 조용히 넘어간다(지도 핵심 화면이라 새로 붙인 부분이 실패해도 지금 동작이 그대로 남게).
+    onAddressResult (seq, search, docs, status) {
+      if (seq !== this.searchSeq) {
+        return
+      }
+      let items = []
+      try {
+        items = status === kakao.maps.services.Status.OK ? addressItems(docs) : []
+      } catch (e) {
+        items = []
+      }
+      if (items.length) {
+        this.displayAddresses(items)
+      }
+      this.finishSearch(search.address(items.length))
+    },
+
+    finishSearch (r) {
+      if (r.alert === 'error') {
+        alert('검색 결과 중 오류가 발생했습니다.')
+      } else if (r.alert === 'none') {
+        alert('검색 결과가 존재하지 않습니다.')
+      }
+      if (r.done) {
+        this.trackPlace('place_search', { result: r.kind })
+      }
+    },
+
+    // 주소 결과는 장소 목록(#placesList)과 따로 그린다. displayPlaces 가 #placesList 를 매번 비우고
+    // 페이지를 넘길 때도 다시 비우기 때문에, 같은 목록에 넣으면 주소 줄이 지워진다. 핀은 찍지 않고 setBounds 에도 넣지 않는다.
+    displayAddresses (items) {
+      const listEl = document.getElementById('addressList')
+      if (!listEl) {
+        return
+      }
+      this.removeAllChildNods(listEl)
+      const fragment = document.createDocumentFragment()
+      for (const it of items) {
+        const el = document.createElement('li')
+        el.className = 'item'
+        const info = document.createElement('div')
+        info.className = 'info'
+        const badge = document.createElement('span')
+        badge.className = 'addr-badge'
+        badge.textContent = '주소'
+        const title = document.createElement('h5')
+        title.textContent = it.text
+        info.appendChild(badge)
+        info.appendChild(title)
+        if (it.sub) {
+          const sub = document.createElement('span')
+          sub.className = 'gray'
+          sub.textContent = it.sub
+          info.appendChild(sub)
+        }
+        el.appendChild(info)
+        el.onclick = () => this.pickSearchResult(it.lat, it.lng, 'address')
+        fragment.appendChild(el)
+      }
+      listEl.appendChild(fragment)
     },
 
     displayPlaces (places) {
@@ -437,23 +532,38 @@ export const useMapStore = defineStore('map', {
     },
 
     getListItem (index, places) {
+      // 카카오가 준 장소 이름·주소는 textContent 로 넣는다(문자열로 HTML 에 넣지 않는다)
       const el = document.createElement('li')
-      let itemStr = '<img class="markerbg" alt="" src="' + numberedMarkerSrc(index + 1) + '">' +
-          '<div class="info">' +
-          '   <h5>' + places.place_name + '</h5>'
+      const img = document.createElement('img')
+      img.className = 'markerbg'
+      img.alt = ''
+      img.src = numberedMarkerSrc(index + 1)
+      const info = document.createElement('div')
+      info.className = 'info'
+      const addSpan = (text, cls) => {
+        const span = document.createElement('span')
+        if (cls) {
+          span.className = cls
+        }
+        span.textContent = text
+        info.appendChild(span)
+      }
+      const h5 = document.createElement('h5')
+      h5.textContent = places.place_name
+      info.appendChild(h5)
 
       if (places.road_address_name) {
-        itemStr += '    <span>' + places.road_address_name + '</span>' +
-          '   <span class="jibun gray">' + places.address_name + '</span>'
+        addSpan(places.road_address_name)
+        addSpan(places.address_name, 'jibun gray')
       } else {
-        itemStr += '    <span>' + places.address_name + '</span>'
+        addSpan(places.address_name)
       }
+      addSpan(places.phone, 'tel')
 
-      itemStr += '  <span class="tel">' + places.phone + '</span>' +
-        '</div>'
-
-      el.innerHTML = itemStr
+      el.appendChild(img)
+      el.appendChild(info)
       el.className = 'item'
+      el.onclick = () => this.pickSearchResult(Number(places.y), Number(places.x), 'keyword')
 
       return el
     },
@@ -468,7 +578,11 @@ export const useMapStore = defineStore('map', {
       )
       const marker = new kakao.maps.Marker({
         position, // 마커의 위치
-        image: markerImage
+        image: markerImage,
+        clickable: true // 핀을 눌러도 클릭이 지도로 새지 않고, 그 자리로 범위를 잡는다
+      })
+      kakao.maps.event.addListener(marker, 'click', () => {
+        this.pickSearchResult(position.getLat(), position.getLng(), 'keyword')
       })
 
       marker.setMap(this.map) // 지도 위에 마커를 표출합니다
@@ -485,7 +599,29 @@ export const useMapStore = defineStore('map', {
         return false
       }
 
-      this.ps.keywordSearch(keyword, this.placesSearchCB)
+      // 새 검색: 순번을 올려 지난 검색의 늦은 응답을 버리고, 두 목록·핀·페이지 번호를 비운다.
+      // (키워드가 0건이면 예전에는 알림만 뜨고 지난 목록이 그대로 남았다)
+      const seq = ++this.searchSeq
+      this.removeMarker()
+      for (const id of ['placesList', 'addressList', 'pagination']) {
+        const el = document.getElementById(id)
+        if (el) {
+          this.removeAllChildNods(el)
+        }
+      }
+
+      const search = newSearch()
+      this.ps.keywordSearch(keyword, (data, status, pagination) => {
+        this.onKeywordResult(seq, search, data, status, pagination)
+      })
+      // 주소 검색은 같은 SDK services 라이브러리 안에 있다. 어떤 이유로 부르다 던져도 키워드 검색은 이미 나갔다.
+      try {
+        this.geocoder.addressSearch(keyword, (docs, status) => {
+          this.onAddressResult(seq, search, docs, status)
+        })
+      } catch (e) {
+        this.onAddressResult(seq, search, [], 'ERROR')
+      }
     },
 
     removeAllChildNods (el) {

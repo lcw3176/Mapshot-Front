@@ -30,6 +30,8 @@
       </div>
       <v-divider/>
       <div v-show="!press.enabled" class="place-results">
+        <!-- 지번·도로명 주소 검색 결과(최대 3건). 장소 목록과 따로 둬서 결과 페이지를 넘겨도 남는다 -->
+        <ul id="addressList"></ul>
         <ul id="placesList"></ul>
         <div id="pagination"></div>
       </div>
