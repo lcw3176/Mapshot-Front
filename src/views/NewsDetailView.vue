@@ -5,15 +5,19 @@
       <v-col cols="12" md="8" lg="7" xl="6">
 
         <!-- 상단 뒤로가기 -->
-        <v-btn
-          variant="text"
-          color="success"
-          prepend-icon="mdi-arrow-left"
-          :to="backLink"
-          class="mb-3 px-2"
-        >
-          목록으로
-        </v-btn>
+        <!-- 공유 버튼은 카드 밖에 둔다. v2 브리핑은 NewsBriefV2 가 제목을 직접 그려 제목 줄에 두면 v1 글에만 보인다 -->
+        <div class="d-flex align-center justify-space-between mb-3">
+          <v-btn
+            variant="text"
+            color="success"
+            prepend-icon="mdi-arrow-left"
+            :to="backLink"
+            class="px-2"
+          >
+            목록으로
+          </v-btn>
+          <ShareButton v-if="newsStore.post" :post-id="newsStore.post.id" :title="newsStore.post.title"/>
+        </div>
 
         <!-- 로딩 -->
         <div v-if="newsStore.isDetailLoading" class="text-center py-16">
@@ -113,6 +117,7 @@ import { useNewsStore } from '@/store/news'
 import NewsDigest from '@/components/news/NewsDigest.vue'
 import NewsBriefV2 from '@/components/news/NewsBriefV2.vue'
 import PressExplainer from '@/components/news/PressExplainer.vue'
+import ShareButton from '@/components/news/ShareButton.vue'
 
 // 보도자료 풀이 글은 처음엔 검색에 노출하지 않는다. 자동 생성 글을 대량으로 색인시키면 검색엔진 스팸 정책·
 // 애드센스 저품질 판정 위험이 있어서, 품질을 본 뒤 운영자가 빌드 환경변수로 연다.
@@ -136,7 +141,7 @@ function setRobots (content) {
 export default {
   name: 'NewsDetailView',
 
-  components: { NewsDigest, NewsBriefV2, PressExplainer },
+  components: { NewsDigest, NewsBriefV2, PressExplainer, ShareButton },
 
   props: {
     id: [Number, String]
