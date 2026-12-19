@@ -6,6 +6,7 @@
         <p class="page-desc">
           최근 30일에 나라장터에 올라온 도시계획 관련 용역 공고예요. 브리핑에는 일부만 싣기 때문에 전체를 여기서 볼 수 있어요.
         </p>
+        <FeedLink path="/bids/feed.xml" desc="새 입찰 공고를 슬랙이나 RSS 리더로 받아요. 공고명 낱말로 고른 목록이라 빠지거나 섞일 수 있어요."/>
 
         <p v-if="newsStore.isBidsLoading" class="state">불러오는 중이에요…</p>
         <div v-else-if="newsStore.isBidsError" class="state">
@@ -93,6 +94,7 @@
 
 <script>
 import { useNewsStore } from '@/store/news'
+import FeedLink from '@/components/news/FeedLink.vue'
 import { bucketBids, closeText, regionOf, won, resultHead, resultFacts } from '@/assets/js/naraBid'
 
 const ALL = '전체'
@@ -115,6 +117,8 @@ function setRobots (content) {
 
 export default {
   name: 'BidsView',
+
+  components: { FeedLink },
 
   setup () {
     const newsStore = useNewsStore()
