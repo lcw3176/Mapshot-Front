@@ -31,6 +31,12 @@ async function getDetail (id) {
   return response.data
 }
 
+async function getBids (days) {
+  // 용역 입찰공고 목록(최근 days 일, 최대 200건). 낙찰·개찰 결과(result)가 붙어 있다. 응답은 배열
+  const response = await api.get(apiUrl + '/news/bids', { params: { days } })
+  return response.data
+}
+
 /** 목록의 '새 브리핑' 표시 기준: 상세로 읽은 가장 큰 브리핑 번호. 기기마다 따로(localStorage) */
 const LAST_SEEN_KEY = 'news:lastSeenBriefId'
 
@@ -67,7 +73,10 @@ export const useNewsStore = defineStore('newsStore', {
     isLoading: false,
     isError: false,
     isDetailLoading: false,
-    isDetailError: false
+    isDetailError: false,
+    bids: [],
+    isBidsLoading: false,
+    isBidsError: false
   }),
 
   actions: {
@@ -108,6 +117,20 @@ export const useNewsStore = defineStore('newsStore', {
         }
       } finally {
         if (seq === detailSeq) this.isDetailLoading = false
+      }
+    },
+
+    async loadBids (days = 30) {
+      this.isBidsLoading = true
+      this.isBidsError = false
+      try {
+        const data = await getBids(days)
+        this.bids = Array.isArray(data) ? data : []
+      } catch (e) {
+        this.isBidsError = true
+        this.bids = []
+      } finally {
+        this.isBidsLoading = false
       }
     },
 
