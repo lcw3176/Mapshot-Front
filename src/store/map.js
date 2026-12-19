@@ -8,6 +8,9 @@ import { missingCaptureSettings, missingSettingsMessage, templateOpenParams, wil
 
 const apiUrl = process.env.VUE_APP_API_URL
 const MAP_SETTINGS_KEY = 'mapshot_map_settings'
+// 검색 결과(목록 줄·번호 핀)를 마지막으로 누른 시각. 상태가 아니라 모듈 변수라 화면을 다시 그리지 않는다
+let lastPickAt = 0
+const PICK_GUARD_MS = 400
 
 const SAVEABLE_KEYS = ['baseMap', 'company', 'layers', 'layerMode', 'traceMode', 'noLabel', 'onlyLayers', 'addTopography']
 
@@ -303,6 +306,12 @@ export const useMapStore = defineStore('map', {
     },
 
     async mapOnClick (mouseEvent) {
+      // 번호 핀을 누르면 카카오가 핀 클릭과 함께 지도 클릭도 낸 적이 있다(핀 몸통 위치가 범위 중심이 됐다, 2026-12-20 운영).
+      // 핀·목록 줄을 누른 직후의 지도 클릭은 무시해서 검색 결과 좌표가 이긴다. 순서가 거꾸로(지도 클릭 → 핀 클릭)여도 핀이 이긴다.
+      if (Date.now() - lastPickAt < PICK_GUARD_MS) {
+        return
+      }
+
       // 도시소식을 보는 동안에는 지도 클릭이 캡처 범위(분홍 사각형)를 잡지 않게 한다.
       // 라벨을 누르거나 지도를 옮기다 실수로 클릭해도 범위가 바뀌지 않아야 소식 보기에 집중할 수 있다.
       if (usePressMapStore().enabled) {
@@ -330,6 +339,7 @@ export const useMapStore = defineStore('map', {
     // 도시소식을 보는 동안에는 지도 클릭처럼 범위를 잡지 않는다.
     pickSearchResult (lat, lng, kind) {
       const latlng = new kakao.maps.LatLng(lat, lng)
+      lastPickAt = Date.now()
       this.map.setCenter(latlng)
       this.trackPlace('place_pick', { kind })
       if (usePressMapStore().enabled) {
@@ -576,11 +586,14 @@ export const useMapStore = defineStore('map', {
         new kakao.maps.Size(30, 40),
         { offset: new kakao.maps.Point(15, 40) } // 핀 끝이 좌표에 오게
       )
-      const marker = new kakao.maps.Marker({
+      // 마커도 markRaw 로 만든다(위 init 의 지도와 같은 이유). this.markers 는 Pinia 상태라 그냥 push 하면 꺼낼 때 반응형
+      // 프록시가 되고, 프록시로 setMap(null) 하면 카카오 내부가 그 마커를 못 알아봐 핀이 안 지워지고 이벤트가 꼬인다.
+      // 2026-12-20 운영에서 두 번째 검색부터 `Cannot read properties of null (reading 'b')` 가 났고 이전 핀이 남았다.
+      const marker = markRaw(new kakao.maps.Marker({
         position, // 마커의 위치
         image: markerImage,
         clickable: true // 핀을 눌러도 클릭이 지도로 새지 않고, 그 자리로 범위를 잡는다
-      })
+      }))
       kakao.maps.event.addListener(marker, 'click', () => {
         this.pickSearchResult(position.getLat(), position.getLng(), 'keyword')
       })
