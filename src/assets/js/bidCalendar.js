@@ -129,7 +129,7 @@ export function icsText (bid, now = new Date()) {
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     `DESCRIPTION:${icsEscape(ev.title)}`,
-    'TRIGGER:-P1D',
+    'TRIGGER;RELATED=END:-P1D', // 일정 시작(마감 1시간 전)이 아니라 마감 기준 하루 전
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR'
