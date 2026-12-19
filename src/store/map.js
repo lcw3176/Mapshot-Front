@@ -303,7 +303,6 @@ export const useMapStore = defineStore('map', {
     },
 
     async mapOnClick (mouseEvent) {
-
       // 도시소식을 보는 동안에는 지도 클릭이 캡처 범위(분홍 사각형)를 잡지 않게 한다.
       // 라벨을 누르거나 지도를 옮기다 실수로 클릭해도 범위가 바뀌지 않아야 소식 보기에 집중할 수 있다.
       if (usePressMapStore().enabled) {
