@@ -25,6 +25,8 @@
           </v-btn>
         </div>
 
+        <FeedLink path="/news/feed.xml" desc="새 브리핑의 제목과 오늘 3줄을 슬랙이나 RSS 리더로 받아요(AI 요약)."/>
+
         <!-- 갈래 탭. 지금은 브리핑 하나라 그리지 않는다(store/news.js TRACKS). ?track=press 로 와도 브리핑으로 연다 -->
         <v-tabs
           v-if="tracks.length > 1"
@@ -126,9 +128,12 @@
 
 <script>
 import { TRACKS, useNewsStore, lastSeenBriefId } from '@/store/news'
+import FeedLink from '@/components/news/FeedLink.vue'
 
 export default {
   name: 'NewsView',
+
+  components: { FeedLink },
 
   setup () {
     const newsStore = useNewsStore()
