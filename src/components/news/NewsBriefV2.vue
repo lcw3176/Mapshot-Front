@@ -102,10 +102,34 @@
             <span v-if="b.price">추정 {{ won(b.price) }}</span>
             <span v-if="b.closeAt" :class="{ 'bid-closed': closed(b) }">마감 {{ closeText(b) }}</span>
           </span>
+          <span v-if="b.result" class="bid-result" :class="{ 'is-awarded': b.result.status === 'AWARDED' }">
+            <strong>{{ resultHead(b.result) }}</strong>
+            <span v-for="t in resultFacts(b.result)" :key="t">{{ t }}</span>
+          </span>
         </li>
       </ul>
       <p v-if="brief.bidsTotal > brief.bids.length" class="bid-more">
         외 {{ brief.bidsTotal - brief.bids.length }}건 · 마감이 가까운 순으로 {{ brief.bids.length }}건만 실었어요
+      </p>
+    </section>
+
+    <section v-if="brief.awards?.length" class="block">
+      <h2 class="block-title">이번 주 낙찰 결과</h2>
+      <ul class="bids">
+        <li v-for="b in brief.awards" :key="b.url">
+          <a :href="b.url" target="_blank" rel="noopener noreferrer" class="bid-title">{{ b.title }} ↗</a>
+          <span class="bid-meta">
+            <span>{{ b.org }}</span>
+            <span v-if="b.price">추정 {{ won(b.price) }}</span>
+          </span>
+          <span v-if="b.result" class="bid-result is-awarded">
+            <strong>{{ resultHead(b.result) }}</strong>
+            <span v-for="t in resultFacts(b.result)" :key="t">{{ t }}</span>
+          </span>
+        </li>
+      </ul>
+      <p v-if="brief.awardsTotal > brief.awards.length" class="bid-more">
+        외 {{ brief.awardsTotal - brief.awards.length }}건 · 최근 낙찰 순으로 {{ brief.awards.length }}건만 실었어요
       </p>
     </section>
 
@@ -131,7 +155,7 @@
 
     <p class="note">
       AI가 국토교통부 보도자료(공공누리 제1유형)와 언론 기사 요약을 바탕으로 썼고, 숫자·날짜는 원문과 자동으로 대조했습니다.
-      <template v-if="brief.bids?.length">입찰은 나라장터 공고를 발행 시점 그대로 옮겼습니다(AI를 거치지 않음).</template>
+      <template v-if="brief.bids?.length || brief.awards?.length">입찰·낙찰 정보는 나라장터 공개 자료를 그대로 옮겼습니다(AI를 거치지 않음). 개찰 결과는 나오는 대로 채웁니다.</template>
       판단은 각 항목의 원문을 확인해 주세요.
     </p>
   </article>
@@ -199,6 +223,23 @@ export default {
       const rest = man % 10000
       if (!eok) return `${rest.toLocaleString('ko-KR')}만 원`
       return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만 원` : `${eok}억 원`
+    },
+    /** 결과 줄의 첫 마디. 협상계약은 개찰 뒤에도 낙찰자가 늦게 정해진다 */
+    resultHead (r) {
+      switch (r.status) {
+        case 'AWARDED': return `${r.winner} 낙찰`
+        case 'FAILED': return '유찰'
+        case 'REBID': return '재입찰'
+        default: return '개찰 완료 · 낙찰자 결정 전'
+      }
+    },
+    resultFacts (r) {
+      const out = []
+      if (r.amount) out.push(this.won(r.amount) + (r.rate ? ` (낙찰률 ${Math.round(r.rate * 10) / 10}%)` : ''))
+      if (r.bidders) out.push(`참가 ${r.bidders}곳`)
+      const d = /^\d{4}-(\d{2})-(\d{2})/.exec(r.awardedOn || '')
+      if (d) out.push(`${+d[1]}/${+d[2]}`)
+      return out
     },
     /** "yyyy-MM-dd HH:mm"(서울 시각) → Date. 사파리가 공백 형식을 못 읽어 직접 쪼갠다 */
     closeDate (b) {
@@ -591,6 +632,28 @@ export default {
   font-size: 0.8125rem;
   color: #5f6368;
   font-variant-numeric: tabular-nums;
+}
+
+/* 상태는 색이 아니라 글자로 구분한다. 낙찰만 조금 진하게 */
+.bid-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 3px solid #cfd8dc;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #455a64;
+  font-variant-numeric: tabular-nums;
+}
+
+.bid-result.is-awarded {
+  border-left-color: #1565c0;
+}
+
+.bid-result.is-awarded strong {
+  color: #1565c0;
 }
 
 .bid-closed {
