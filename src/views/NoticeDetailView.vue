@@ -1,6 +1,16 @@
 <template>
     <v-container is-fluid>
-        <v-lazy transition="fade-transition" v-model="noticeStore.ready" :options="{threshold: .5}">
+        <!-- 불러오는 중·실패. 화면이 빈 채로 멈추지 않게 한다 -->
+        <v-row v-if="noticeStore.isError" justify="center">
+            <v-col cols="12" class="text-center text-body-2">
+                공지를 불러오지 못했어요.
+                <v-btn variant="text" color="success" size="small" @click="noticeStore.loadPost(postNumber)">다시 시도</v-btn>
+            </v-col>
+        </v-row>
+        <v-row v-else-if="noticeStore.isLoading" justify="center">
+            <v-col cols="12" class="text-center text-body-2">불러오는 중이에요…</v-col>
+        </v-row>
+        <v-lazy v-else transition="fade-transition" v-model="noticeStore.ready" :options="{threshold: .5}">
             <v-row v-if="display.mdAndUp">
                 <v-col>
 

@@ -16,7 +16,8 @@ api.interceptors.response.use(
     return response
   },
   (err) => {
-    if (err.response.status === 404) {
+    // 네트워크 오류처럼 응답 자체가 없으면 err.response 가 없다. 그대로 읽으면 TypeError 가 나서 원래 오류가 묻히고 화면이 빈다.
+    if (err.response && err.response.status === 404) {
       window.location.href = '/404'
     }
 
@@ -40,21 +41,40 @@ export const useNoticeStore = defineStore('noticeStore', {
     notice: Object,
     notices: [],
     nowPage: 0,
-    totalPage: 0
+    totalPage: 0,
+    // 불러오는 중·실패 표시(/bids 와 같은 패턴). 화면이 빈 채로 멈추지 않게 한다
+    isLoading: false,
+    isError: false
   }),
 
   getters: {},
 
   actions: {
     async loadPost (id) {
-      this.notice = await getContent(id)
+      this.isLoading = true
+      this.isError = false
+      try {
+        this.notice = await getContent(id)
+      } catch (e) {
+        this.isError = true
+      } finally {
+        this.isLoading = false
+      }
     },
 
     async loadPostList (id) {
-      const data = await getSummary(id)
+      this.isLoading = true
+      this.isError = false
+      try {
+        const data = await getSummary(id)
 
-      this.totalPage = data.totalPage
-      this.notices = data.notices
+        this.totalPage = data.totalPage
+        this.notices = data.notices
+      } catch (e) {
+        this.isError = true
+      } finally {
+        this.isLoading = false
+      }
     },
 
     formatDate (dateString) {

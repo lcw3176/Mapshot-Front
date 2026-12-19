@@ -1,7 +1,21 @@
 <template>
   <v-container is-fluid>
 
-    <v-row v-if="display.mdAndUp">
+    <!-- 불러오는 중·실패·0건. 화면이 빈 채로 멈추지 않게 한다(/bids 와 같은 패턴) -->
+    <v-row v-if="noticeStore.isLoading && !noticeStore.notices.length" justify="center">
+      <v-col cols="12" class="text-center text-body-2">불러오는 중이에요…</v-col>
+    </v-row>
+    <v-row v-else-if="noticeStore.isError" justify="center">
+      <v-col cols="12" class="text-center text-body-2">
+        공지를 불러오지 못했어요.
+        <v-btn variant="text" color="success" size="small" @click="noticeStore.loadPostList(noticeStore.nowPage)">다시 시도</v-btn>
+      </v-col>
+    </v-row>
+    <v-row v-else-if="!noticeStore.notices.length" justify="center">
+      <v-col cols="12" class="text-center text-body-2">등록된 공지가 없어요.</v-col>
+    </v-row>
+
+    <v-row v-else-if="display.mdAndUp">
       <v-col>
 
       </v-col>
@@ -74,6 +88,7 @@
             <td>
               <v-list-item :to="{ path: `/notice/detail/${notice.id}` }">
                 {{ notice.title }}
+                <v-list-item-subtitle>{{ noticeStore.formatDateWithoutHour(notice.createdDate) }}</v-list-item-subtitle>
               </v-list-item>
             </td>
           </tr>
