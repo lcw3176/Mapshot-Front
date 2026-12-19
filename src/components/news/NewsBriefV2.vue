@@ -111,6 +111,8 @@
       <p v-if="brief.bidsTotal > brief.bids.length" class="bid-more">
         외 {{ brief.bidsTotal - brief.bids.length }}건 · 마감이 가까운 순으로 {{ brief.bids.length }}건만 실었어요
       </p>
+      <!-- 공고가 8건 이하인 날에는 '외 n건'이 없어서, 전체 목록으로 가는 길은 늘 둔다 -->
+      <router-link :to="{ name: 'bids' }" class="bid-all">입찰 전체 보기 →</router-link>
     </section>
 
     <section v-if="brief.awards?.length" class="block">
@@ -131,6 +133,7 @@
       <p v-if="brief.awardsTotal > brief.awards.length" class="bid-more">
         외 {{ brief.awardsTotal - brief.awards.length }}건 · 최근 낙찰 순으로 {{ brief.awards.length }}건만 실었어요
       </p>
+      <router-link :to="{ name: 'bids' }" class="bid-all">입찰·낙찰 전체 보기 →</router-link>
     </section>
 
     <section v-if="brief.morePress?.length" class="block">
@@ -162,6 +165,8 @@
 </template>
 
 <script>
+import { won, resultHead, resultFacts } from '@/assets/js/naraBid'
+
 const WEEK = ['일', '월', '화', '수', '목', '금', '토']
 /** 한글 읽기 속도(분당 글자). 약 3분 같은 대략값만 보여준다 */
 const CHARS_PER_MIN = 500
@@ -216,31 +221,10 @@ export default {
       if ((it.places || []).length) return ''
       return (it.regions || []).join(', ')
     },
-    /** 원 → "1억 5,000만 원" (만 원 아래는 버린다, API BriefHtml.won 과 같은 규칙) */
-    won (v) {
-      const man = Math.floor(v / 10000)
-      const eok = Math.floor(man / 10000)
-      const rest = man % 10000
-      if (!eok) return `${rest.toLocaleString('ko-KR')}만 원`
-      return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만 원` : `${eok}억 원`
-    },
-    /** 결과 줄의 첫 마디. 협상계약은 개찰 뒤에도 낙찰자가 늦게 정해진다 */
-    resultHead (r) {
-      switch (r.status) {
-        case 'AWARDED': return `${r.winner} 낙찰`
-        case 'FAILED': return '유찰'
-        case 'REBID': return '재입찰'
-        default: return '개찰 완료 · 낙찰자 결정 전'
-      }
-    },
-    resultFacts (r) {
-      const out = []
-      if (r.amount) out.push(this.won(r.amount) + (r.rate ? ` (낙찰률 ${Math.round(r.rate * 10) / 10}%)` : ''))
-      if (r.bidders) out.push(`참가 ${r.bidders}곳`)
-      const d = /^\d{4}-(\d{2})-(\d{2})/.exec(r.awardedOn || '')
-      if (d) out.push(`${+d[1]}/${+d[2]}`)
-      return out
-    },
+    // 문구 함수는 입찰 전체 보기(BidsView)와 같이 쓴다
+    won,
+    resultHead,
+    resultFacts,
     /** "yyyy-MM-dd HH:mm"(서울 시각) → Date. 사파리가 공백 형식을 못 읽어 직접 쪼갠다 */
     closeDate (b) {
       const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(b.closeAt || '')
@@ -658,6 +642,19 @@ export default {
 
 .bid-closed {
   color: #9e9e9e;
+}
+
+.bid-all {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1565c0;
+  text-decoration: none;
+}
+
+.bid-all:hover {
+  text-decoration: underline;
 }
 
 .bid-more {

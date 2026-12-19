@@ -51,6 +51,14 @@ const routes = [
   },
 
   {
+    // /news/:id 와 겹치지 않게 /bids. 사람이 검토하지 않은 자동 목록이라 광고 없음 + noindex 다(architecture/constraints.md 4번)
+    path: '/bids',
+    name: 'bids',
+    meta: { title: '도시계획 용역 입찰' },
+    component: () => import(/* webpackChunkName: "bids" */ '../views/BidsView.vue')
+  },
+
+  {
     path: '/news/:id',
     name: 'newsDetail',
     component: () => import(/* webpackChunkName: "newsDetail" */ '../views/NewsDetailView.vue'),
