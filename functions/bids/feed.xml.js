@@ -1,5 +1,5 @@
 import { CACHE, apiBase } from '../_lib/site'
-import { latestBids } from '../_lib/bids'
+import { latestBids } from '../../src/assets/js/bidLatest'
 import { esc, rfc822, seoulNow, siteLink, renderFeed, feedResponse, feedUnavailable } from '../_lib/feed'
 
 /**

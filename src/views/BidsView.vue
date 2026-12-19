@@ -95,6 +95,7 @@
 <script>
 import { useNewsStore } from '@/store/news'
 import FeedLink from '@/components/news/FeedLink.vue'
+import { screenBids } from '@/assets/js/bidLatest'
 import { bucketBids, closeText, regionOf, won, resultHead, resultFacts } from '@/assets/js/naraBid'
 
 const ALL = '전체'
@@ -130,8 +131,13 @@ export default {
   },
 
   computed: {
+    /**
+     * 같은 공고(변경·재공고)를 하나로 묶은 목록. 칩 건수·세 묶음·빈 화면 확인이 모두 이 목록 하나를 쓴다(합이 맞게).
+     * 변경공고는 차수만 올려 새 행으로 저장돼 같은 공고가 두 줄로 보였다(2026-12-20 운영 31행 중 4행).
+     * 결과(낙찰·유찰)가 붙은 행은 기록이라 남기는 규칙은 bidLatest.js 의 screenBids 주석.
+     */
     all () {
-      return this.newsStore.bids
+      return screenBids(this.newsStore.bids)
     },
     /** 칩 건수는 시도별 전체 공고 수(세 묶음 합) */
     chips () {

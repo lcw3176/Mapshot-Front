@@ -1,5 +1,6 @@
-// 입찰 목록에서 같은 공고를 하나로 묶는다. /bids/feed.xml 이 쓴다.
-// 기획: mapshot-planning plans/2026-12-delivery-channels/README.md
+// 입찰 목록에서 같은 공고를 하나로 묶는다. /bids/feed.xml(functions)과 /bids 화면(BidsView)이 같이 쓴다.
+// 이 파일은 `@/` 같은 별칭이나 브라우저 API 에 기대지 않는 순수 함수라 Pages 함수(wrangler 번들)도 상대 경로로 가져다 쓴다.
+// 기획: mapshot-planning plans/2026-12-delivery-channels/README.md, plans/2026-12-bid-deadline 옆의 '/bids 중복' 기록
 //
 // 왜 필요한가: 변경공고·재공고는 차수(bidOrd)만 올려 새 행으로 저장된다(운영 /news/bids 에서 001 변경공고 확인).
 // 그대로 피드에 내면 같은 공고가 두 번 나가 슬랙 구독자에게 알림이 두 번 간다(2026-12-20 운영 피드 20건 중 2쌍).
@@ -10,6 +11,7 @@
 // 공고가 빠지는 것이 중복보다 나쁘다. 그래서 브리핑보다 보수적으로 묶는다.
 // 묶음에서는 noticeAt 이 가장 늦은 행이 그 공고의 현재 모습이다. 그 행이 취소공고면 묶음 전체를 뺀다
 // (취소된 공고를 '마감 전'으로 알리지 않는다).
+// /bids 화면에서는 낙찰·유찰 결과가 붙은 행을 이 함수에 넣지 않는다(기록이라 남긴다: 12/14 유찰 행 + 새로 나온 마감 전 행이 둘 다 보여야 한다).
 
 const STRIP = /\([^)]*\)|\[[^\]]*\]|재공고|변경|\s/g
 
@@ -37,4 +39,31 @@ export function latestBids (list) {
     out.push(b)
   }
   return out
+}
+
+/**
+ * /bids 화면에 보일 목록. 결과(낙찰·유찰)가 붙은 행은 기록이라 남기되 중복은 줄인다.
+ *  1. 결과 행은 공고번호마다 가장 높은 차수 하나만(나라장터 결과가 000 원공고와 001 변경공고 둘 다에 적혀 두 줄로 보인다)
+ *  2. 결과 없는 행은 같은 공고(키) 안의 가장 늦은 결과 행보다 noticeAt 이 늦을 때만 남긴다
+ *     (결과가 있는 공고번호보다 먼저 올라온 같은 용역의 결과 없는 행이 '결과 대기'로 따로 뜨지 않게)
+ *     공고번호가 다른 '유찰 → 새 공고'는 실제로 따로 있는 두 공고라 둘 다 보인다
+ *  3. 결과 없는 행끼리는 latestBids 로 최신 하나만(최신이 취소면 묶음 제외)
+ */
+export function screenBids (list) {
+  const withResult = list.filter(b => b.result)
+  const latestByNo = new Map()
+  for (const b of withResult) {
+    const cur = latestByNo.get(b.bidNo)
+    if (!cur || String(b.bidOrd || '') > String(cur.bidOrd || '')) latestByNo.set(b.bidNo, b)
+  }
+  const results = [...latestByNo.values()]
+  const lastResultAt = new Map()
+  for (const b of results) {
+    const key = dedupKey(b)
+    const at = String(b.noticeAt || '')
+    if (!lastResultAt.has(key) || at > lastResultAt.get(key)) lastResultAt.set(key, at)
+  }
+  const rest = list.filter(b => !b.result)
+    .filter(b => !lastResultAt.has(dedupKey(b)) || String(b.noticeAt || '') > lastResultAt.get(dedupKey(b)))
+  return [...results, ...latestBids(rest)]
 }
