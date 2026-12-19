@@ -576,11 +576,16 @@ export const useMapStore = defineStore('map', {
         new kakao.maps.Size(30, 40),
         { offset: new kakao.maps.Point(15, 40) } // 핀 끝이 좌표에 오게
       )
-      const marker = new kakao.maps.Marker({
+      // 마커도 markRaw 로 만든다(위 init 의 지도와 같은 이유). this.markers 는 Pinia 상태라 그냥 push 하면 꺼낼 때 반응형
+      // 프록시가 되고, 프록시로 setMap(null) 하면 카카오 내부가 그 마커를 못 알아봐 핀이 안 지워지고 이벤트가 꼬인다.
+      // 2026-12-20 운영에서 두 번째 검색부터 `Cannot read properties of null (reading 'b')` 가 났고 이전 핀이 남았다.
+      // #109 이전 빌드에서도 같았다(원래 있던 문제). 실제 카카오 SDK 로 세 빌드를 비교해 markRaw 로 고쳐지는 것을 확인했다.
+      // 한 가지 더: 핀이 겹친 곳(1번 위에 10번)을 누르면 위에 있는 핀이 눌려서 '핀 클릭이 지도로 샌다'고 잘못 본 적이 있다.
+      const marker = markRaw(new kakao.maps.Marker({
         position, // 마커의 위치
         image: markerImage,
         clickable: true // 핀을 눌러도 클릭이 지도로 새지 않고, 그 자리로 범위를 잡는다
-      })
+      }))
       kakao.maps.event.addListener(marker, 'click', () => {
         this.pickSearchResult(position.getLat(), position.getLng(), 'keyword')
       })
